@@ -1,8 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import {
-  ExternalLink, Bookmark, Trash2, Share2, ChevronLeft, CircleDot, Sparkles, Loader2,
-} from "lucide-react";
+  ExternalLink, Bookmark, Trash2, Share2, ChevronLeft, CircleDot, Sparkles, Loader2, Newspaper } from "lucide-react";
 import { timeAgo, firstImage, toParagraphs, stripHtml } from "../../lib/format";
 import { fetchJSON, openExternal } from "../../lib/api";
 
@@ -39,14 +38,14 @@ export default function ArticleView({
 
   if (!article) {
     return (
-      <div className="flex h-full flex-col items-center justify-center bg-white dark:bg-[#1c1c1e] text-zinc-400">
+      <div className="flex h-full flex-col items-center justify-center m-paper text-zinc-400">
         <motion.div
           initial={{ opacity: 0, scale: 0.9, y: 8 }}
           animate={{ opacity: 1, scale: 1, y: [0, -6, 0] }}
           transition={{ opacity: { duration: 0.4 }, scale: { duration: 0.4 }, y: { duration: 4, repeat: Infinity, ease: "easeInOut" } }}
           className="text-5xl mb-3 opacity-40"
         >
-          📰
+          <Newspaper size={44} strokeWidth={1.3} />
         </motion.div>
         <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.15 }} className="text-sm">
           No article selected
@@ -81,7 +80,7 @@ export default function ArticleView({
   };
 
   return (
-    <section className="flex h-full flex-col bg-white dark:bg-[#1c1c1e]">
+    <section className="flex h-full flex-col m-paper">
       <header className="flex h-12 shrink-0 items-center gap-1 px-3 text-zinc-500 pt-safe box-content">
         {onBack && <Tool title="Back" onClick={onBack}><ChevronLeft size={20} /></Tool>}
         <Tool title="Mark as unread" onClick={onMarkUnread}><CircleDot size={16} /></Tool>
@@ -128,17 +127,19 @@ export default function ArticleView({
           transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
           className="mx-auto max-w-[700px] px-6 pb-24 pt-6 sm:px-8"
         >
-          <h1 dir="auto" className="text-[28px] sm:text-[30px] font-bold leading-tight tracking-tight text-zinc-900 dark:text-white">
-            {stripHtml(article.title)}
-          </h1>
-          <div dir="auto" className="mt-3 text-[14px] text-zinc-500">{article.source}</div>
-          <div className="mt-1 flex items-center gap-2 text-[13px] text-zinc-400" dir="ltr">
-            <span>{article.author || article.source}</span>
-            <span>•</span>
-            <span>{timeAgo(article.pubDate || article.time || article.timestamp)}</span>
+          <div dir="rtl">
             {article.category && (
-              <span dir="rtl" className="ml-auto rounded bg-zinc-100 dark:bg-zinc-800 px-1.5 py-[1px] text-[11px] text-zinc-500">{article.category}</span>
+              <span className="inline-block rounded-full bg-[var(--m-chip)] px-3 py-1 text-[11px] font-bold m-ink">{article.category}</span>
             )}
+            <h1 className="m-ink mt-3 text-[27px] font-bold leading-[1.5]">{stripHtml(article.title)}</h1>
+            <div className="mt-3 flex items-center gap-2.5">
+              <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[var(--m-red-soft)] text-[11px] font-bold text-[var(--m-red)]" dir="ltr">
+                {(article.source || "?").replace(/^www\./, "").slice(0, 2).toUpperCase()}
+              </span>
+              <span className="m-muted text-[13px]">
+                <bdi dir="ltr">{article.source}</bdi> · <bdi dir="ltr">{timeAgo(article.pubDate || article.time || article.timestamp)}</bdi>
+              </span>
+            </div>
           </div>
 
           {shares && (
@@ -165,7 +166,7 @@ export default function ArticleView({
           )}
 
           {summary && (
-            <motion.div initial={{ opacity: 0, y: 10, scale: 0.98 }} animate={{ opacity: 1, y: 0, scale: 1 }} transition={{ duration: 0.35 }} dir="auto" className="my-6 rounded-xl border border-violet-200 dark:border-violet-900 bg-violet-50 dark:bg-violet-950/40 p-4 text-[15px] leading-8 text-zinc-800 dark:text-zinc-100">
+            <motion.div initial={{ opacity: 0, y: 10, scale: 0.98 }} animate={{ opacity: 1, y: 0, scale: 1 }} transition={{ duration: 0.35 }} dir="auto" className="my-6 rounded-xl border border-violet-200 dark:border-violet-900 bg-violet-50 dark:bg-violet-950/40 p-4 text-[15px] leading-8 m-ink">
               <div className="mb-1 flex items-center gap-1 text-xs font-semibold text-violet-600 dark:text-violet-300" dir="ltr">
                 <Sparkles size={13} /> AI summary
               </div>
@@ -173,7 +174,7 @@ export default function ArticleView({
             </motion.div>
           )}
 
-          <div className="reader-body mt-6 space-y-5 text-[17px] leading-[1.95] text-zinc-800 dark:text-zinc-200">
+          <div className="reader-body m-sans mt-6 space-y-5 text-[17px] leading-[1.95] m-ink">
             {body.map((p, i) => (
               <motion.p
                 key={i}
@@ -189,7 +190,7 @@ export default function ArticleView({
 
           <button
             onClick={() => openExternal(article.link)}
-            className="mt-10 inline-flex items-center gap-1 text-sm text-blue-600 hover:underline dark:text-blue-400"
+            className="mt-10 inline-flex items-center gap-1 text-sm text-[var(--m-ink)] underline-offset-4 hover:underline"
             dir="ltr"
           >
             Read on {article.source || "source"} <ExternalLink size={13} />

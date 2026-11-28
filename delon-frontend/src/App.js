@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import toast, { Toaster } from "react-hot-toast";
 import { AnimatePresence, motion, MotionConfig } from "framer-motion";
 import "./css/index.css";
+import "./css/murekkep.css";
 
 import Sidebar from "./components/reader/Sidebar";
 import ArticleList from "./components/reader/ArticleList";
@@ -306,7 +307,7 @@ export default function App() {
 
   return (
     <MotionConfig reducedMotion="user">
-    <div className="h-[100dvh] w-full overflow-hidden bg-white text-zinc-900 dark:bg-[#1c1c1e] dark:text-zinc-100 font-ui antialiased">
+    <div className="m-app h-[100dvh] w-full overflow-hidden antialiased">
       {isMobile ? (
         <div className="relative h-full overflow-hidden">
           <AnimatePresence initial={false} custom={direction}>
@@ -336,7 +337,7 @@ export default function App() {
                 animate={{ width: 250, opacity: 1 }}
                 exit={{ width: 0, opacity: 0 }}
                 transition={{ type: "spring", stiffness: 400, damping: 40 }}
-                className="shrink-0 overflow-hidden border-r border-black/10 dark:border-black/40"
+                className="shrink-0 overflow-hidden border-r border-[var(--m-line)]"
               >
                 <div className="h-full w-[250px]">{sidebar}</div>
               </motion.div>
@@ -364,7 +365,7 @@ export default function App() {
       )}
       {dialog === "charts" && (
         <Modal key="charts" title="Analytics" wide onClose={() => setDialog(null)}>
-          <Analytics />
+          <div className="m-stats"><Analytics /></div>
         </Modal>
       )}
       </AnimatePresence>

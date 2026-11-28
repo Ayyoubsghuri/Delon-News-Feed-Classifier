@@ -76,8 +76,13 @@ In the app: **sidebar → Front page PDF…** (or the **PDF** button in the Reha
 6. **Feed management** — add a website and Delon finds its RSS feed (`json/links.json`).
 7. **Social share analytics** (SharedCount, optional).
 8. **Daily Excel & Word reports** and feed-health reports.
-9. **Analytics dashboard** — animated KPIs, articles per day (with Rehamna overlay), categories
-   donut, top sources, publishing hours and most-mentioned places for 7 / 30 / 90 days
+9. **Feed health** — every feed URL is checked on each update (and with **Check now**):
+   the dashboard shows **Working feeds: X of 90** and lists each problem with its reason —
+   SSL certificate error, HTTP 403/404/500, timeout, site not found, HTML page instead of a
+   feed, empty feed, broken XML, or XML errors that were repaired automatically.
+   API: `GET /feeds/health` (last check) · `GET /feeds/health?run=1` (check all now).
+10. **Analytics dashboard** — animated KPIs, articles per day (with Rehamna overlay), categories
+   donut, top sources, publishing hours and feed health for 7 / 30 / 90 days
    (`GET /analytics/overview?days=30`).
 
    ![Analytics](screenshots/analytics-dark.png)
@@ -117,12 +122,12 @@ runs inside the phone:
 - **AI summaries / editorial**: optional — paste an OpenRouter key in Settings.
 - Manage sources (add a site, remove a site) and edit the Rehamna words in Settings.
 
-Its own mobile design — a vintage **"Gazette" newspaper look**: cream paper, dark-brown ink and
-rust accents, serif headlines, a **DELON** masthead with volume number, section tabs
-(الصفحة الأولى + categories), a framed lead story with photo credit, an "In this edition"
-grid, dispatch rows, a "Dispatch" article view with an enlarged first word and reading
-progress, **The Archives** for saved stories, a Rehamna edition page (today + yesterday by
-default) and a night mode. Preview it in a browser with `http://localhost:3000/?mobile=1`.
+Its own mobile design — a clean **news-hub style** shared with the desktop: near-white background
+with a soft green tint, white rounded cards, black pills and **IBM Plex Sans Arabic**. Story cards
+show the source logo with a verified tick, the time, a bold headline, a large rounded photo and
+bookmark/share buttons; a "continue reading" photo carousel; a floating pill bottom bar; articles
+open on a full-bleed photo with a white sheet, a "source | category | reading time" line, and text
+that fades in as you read; Saved (All / Unread / Read), Rehamna, and Profile with reading stats. Preview it in a browser with `http://localhost:3000/?mobile=1`.
 
 <p align="center">
   <img src="screenshots/mobile-home.png" width="24%" alt="Home" />

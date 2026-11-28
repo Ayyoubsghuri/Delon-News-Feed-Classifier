@@ -2,7 +2,7 @@ import React, { useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import {
   Plus, Zap, Circle, CalendarDays, Bookmark, Folder, ChevronRight,
-  Newspaper, BarChart3, Settings, RefreshCw,
+  Newspaper, BarChart3, FileText, Settings, RefreshCw,
 } from "lucide-react";
 import { faviconFor } from "../../lib/format";
 
@@ -27,7 +27,7 @@ function Row({ active, icon, label, count, onClick, indent = 0, chevron, onChevr
         />
       )}
       <motion.span whileTap={{ scale: 0.85 }} className="relative flex h-4 w-4 shrink-0 items-center justify-center">{icon}</motion.span>
-      <span className="relative flex-1 truncate text-left text-zinc-800 dark:text-zinc-100" dir={dir}>{label}</span>
+      <span className="relative flex-1 truncate text-left m-ink" dir={dir}>{label}</span>
       <AnimatePresence initial={false} mode="popLayout">
         {count > 0 && (
           <motion.span
@@ -85,9 +85,13 @@ export default function Sidebar({
   );
 
   return (
-    <aside className="flex h-full w-full flex-col bg-[#ececee]/90 dark:bg-[#232326] backdrop-blur-xl">
+    <aside className="flex h-full w-full flex-col bg-[var(--m-card)]">
       {/* Toolbar (traffic-light row on macOS) */}
-      <div className="flex h-12 shrink-0 items-center justify-end gap-1 px-3 pt-safe text-zinc-500">
+      <div className="flex h-14 shrink-0 items-center gap-1 px-3 pt-safe text-zinc-500">
+        <div className="mr-auto flex items-center gap-2 pl-1">
+          <span className="m-bg-ink flex h-7 w-7 font-bold text-white dark:text-[#111] items-center justify-center rounded-full text-[16px] leading-none">D</span>
+          <span className="m-ink text-[20px] font-bold leading-none">Delon</span>
+        </div>
         <button title="Add feed" onClick={onAddFeed} className="tb-btn"><Plus size={17} /></button>
         <button title="Analytics" onClick={onCharts} className="tb-btn"><BarChart3 size={17} /></button>
         <button title="Refresh all feeds" onClick={onSync} className="tb-btn" disabled={syncing}>
@@ -98,17 +102,17 @@ export default function Sidebar({
 
       <nav className="flex-1 overflow-y-auto px-2 pb-4">
         <Row active={is("unread")} onClick={() => setFilter({ type: "unread" })}
-          icon={<Circle size={13} className="fill-blue-500 text-blue-500" />} label="Unread" count={counts.unread} />
+          icon={<Circle size={13} className="fill-[var(--m-ink)] text-[var(--m-ink)]" />} label="Unread" count={counts.unread} />
         <Row active={is("today")} onClick={() => setFilter({ type: "today" })}
           icon={<CalendarDays size={15} className="text-red-500" />} label="Today" count={counts.today} />
         <Row active={is("bookmarks")} onClick={() => setFilter({ type: "bookmarks" })}
-          icon={<Bookmark size={15} className="fill-orange-500 text-orange-500" />} label="Bookmarks" count={counts.bookmarks} />
+          icon={<Bookmark size={15} className="fill-[var(--m-ink)] text-[var(--m-ink)]" />} label="Bookmarks" count={counts.bookmarks} />
 
         <div className="mt-4 mb-1 px-2 text-[11px] font-semibold uppercase tracking-wide text-zinc-400">Rehamna</div>
         <Row active={is("rehamna")} onClick={() => setFilter({ type: "rehamna" })}
-          icon={<Newspaper size={15} className="text-emerald-600" />} label="أخبار الرحامنة" dir="rtl" count={counts.rehamna} />
+          icon={<Newspaper size={15} className="text-[var(--m-ink)]" />} label="أخبار الرحامنة" dir="rtl" count={counts.rehamna} />
         <Row onClick={onNewspaper}
-          icon={<span className="text-[13px]">🗞️</span>} label="Front page PDF…" />
+          icon={<FileText size={15} className="text-[var(--m-muted)]" />} label="Front page PDF…" />
 
         <div className="mt-4 mb-1 px-2 text-[11px] font-semibold uppercase tracking-wide text-zinc-400">Categories</div>
         {sortedCats.map((cat) => {
@@ -119,7 +123,7 @@ export default function Sidebar({
               <Row
                 active={is("category", cat)}
                 onClick={() => setFilter({ type: "category", value: cat })}
-                icon={<Folder size={15} className="fill-sky-500 text-sky-500" />}
+                icon={<Folder size={15} className="fill-[var(--m-chip)] text-[var(--m-muted)]" />}
                 label={cat}
                 dir="rtl"
                 count={total}
