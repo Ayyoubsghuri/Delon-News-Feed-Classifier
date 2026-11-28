@@ -214,7 +214,7 @@ export default function Analytics({ loader, compact = false, onCheckFeeds }) {
             <Kpi icon={<Rss size={13} />} label="Working feeds" value={data.feedHealth.ok + data.feedHealth.warnings}
               hint={data.feedHealth.errors
                 ? `of ${data.feedHealth.total} · ${data.feedHealth.errors} not working`
-                : `of ${data.feedHealth.total} · all alive ✓`} />
+                : `of ${data.feedHealth.total} · all alive`} />
           ) : (
             <Kpi icon={<Rss size={13} />} label="Feeds" value={data.kpis.feeds} hint="not checked yet — tap Check now" />
           )}

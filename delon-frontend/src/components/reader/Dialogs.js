@@ -169,7 +169,7 @@ export function SettingsDialog({ onClose, theme, setTheme, onSaved, firstRun }) 
           <div className="mt-2 flex items-center gap-2">
             <button className={secondary} onClick={test}>Test connection</button>
             {status === "testing" && <Loader2 size={15} className="animate-spin text-zinc-400" />}
-            {status === "ok" && <span className="text-sm text-green-600">Connected ✓</span>}
+            {status === "ok" && <span className="text-sm text-green-600">Connected</span>}
             {status === "fail" && <span className="text-sm text-red-600">Not reachable</span>}
           </div>
         </div>

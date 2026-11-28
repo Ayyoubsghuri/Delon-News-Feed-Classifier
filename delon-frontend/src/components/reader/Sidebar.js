@@ -159,7 +159,7 @@ export default function Sidebar({
           );
         })}
         {sortedCats.length === 0 && (
-          <div className="px-3 py-2 text-xs text-zinc-400">No articles yet — press ⚡ to refresh.</div>
+          <div className="px-3 py-2 text-xs text-zinc-400">No articles yet — press refresh to fetch the news.</div>
         )}
       </nav>
     </aside>

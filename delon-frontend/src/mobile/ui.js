@@ -77,9 +77,22 @@ export function Photo({ article, className = "", rounded = "rounded-2xl" }) {
   const [ok, setOk] = useState(true);
   const src = article && firstImage(article);
   if (!src || !ok) {
+    // Default image: soft branded panel with the source logo and name.
+    const big = /aspect-|h-full|h-\[1[5-9]\d|h-\[[2-9]\d\d/.test(className);
     return (
-      <div className={`${className} ${rounded} m-chip-bg relative flex items-center justify-center overflow-hidden`}>
-        <Newspaper size={22} strokeWidth={1.5} className="m-faint" />
+      <div className={`${className} ${rounded} relative flex flex-col items-center justify-center gap-2 overflow-hidden`}
+        style={{ background: "linear-gradient(145deg, var(--m-chip) 0%, var(--m-mint) 100%)" }}>
+        <svg className="absolute inset-0 h-full w-full opacity-[0.07]" aria-hidden>
+          <defs><pattern id="dl-dots" width="14" height="14" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.3" fill="currentColor" /></pattern></defs>
+          <rect width="100%" height="100%" fill="url(#dl-dots)" className="m-ink" />
+        </svg>
+        <SourceAvatar article={article || {}} size={big ? 52 : 30} />
+        {big && (
+          <div className="relative text-center" dir="ltr">
+            <div className="m-ink text-[13px] font-semibold">{article && article.source}</div>
+            <div className="m-muted text-[10px] font-semibold tracking-[0.3em]">DELON NEWS</div>
+          </div>
+        )}
       </div>
     );
   }

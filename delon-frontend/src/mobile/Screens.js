@@ -194,7 +194,7 @@ export function HomeScreen({ articles, readIds, onOpen, onMore, onBookmark, sync
 // ---------------------------------------------------------------- rehamna
 export function RehamnaScreen({ articles, readIds, onOpen, onMore, onBookmark, notify, layout = "normal" }) {
   const [sheet, setSheet] = useState(false);
-  const [period, setPeriod] = useState("recent");
+  const [period, setPeriod] = useState("today"); // today by default
   const reh = articles.filter((a) => a.rehamna);
   const todayList = reh.filter((a) => pub(a) >= dayStart(0));
   const yesterdayList = reh.filter((a) => pub(a) >= dayStart(1) && pub(a) < dayStart(0));
@@ -224,7 +224,7 @@ export function RehamnaScreen({ articles, readIds, onOpen, onMore, onBookmark, n
       </div>
       <div className="px-5 pt-5">
         <Pills id="reh" value={period} onChange={setPeriod}
-          options={[["recent", "اليوم وأمس"], ["today", "اليوم"], ["yesterday", "أمس"], ["week", "الأسبوع"], ["all", "الكل"]]} />
+          options={[["today", "اليوم"], ["yesterday", "أمس"], ["recent", "اليوم وأمس"], ["week", "الأسبوع"], ["all", "الكل"]]} />
       </div>
       <div className={`${layout === "cards" ? "space-y-4 px-4" : ""} pt-2 pb-32`}>
         {shown.length === 0 ? (
@@ -242,7 +242,7 @@ export function RehamnaScreen({ articles, readIds, onOpen, onMore, onBookmark, n
 }
 
 function NewspaperSheet({ articles, onClose, notify }) {
-  const [days, setDays] = useState(2);
+  const [days, setDays] = useState(1);
   const [useAi, setUseAi] = useState(true);
   const [hasKey, setHasKey] = useState(false);
   const [busy, setBusy] = useState(null);
