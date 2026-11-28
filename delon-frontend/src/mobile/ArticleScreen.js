@@ -104,7 +104,7 @@ export default function ArticleScreen({ article, onBack, onToggleBookmark, onDel
             return (
               <h1 className="m-ink m-select mt-4 text-[21px] font-medium leading-[1.55]">
                 {words.slice(0, cut).join(" ")}{" "}
-                <span className="text-[27px] font-bold">{words.slice(cut).join(" ")}</span> 🔥
+                <span className="text-[26px] font-bold">{words.slice(cut).join(" ")}</span>
               </h1>
             );
           })()}

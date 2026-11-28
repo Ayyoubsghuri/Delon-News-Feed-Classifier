@@ -93,7 +93,7 @@ export function NewspaperDialog({ onClose, count }) {
   ];
 
   return (
-    <Modal title="🗞️  Rehamna front page" onClose={onClose}>
+    <Modal title="Rehamna front page" onClose={onClose}>
       <div className="space-y-5 p-4">
         <p className="text-[13px] leading-relaxed text-zinc-500">
           Builds a newspaper-style PDF (masthead, lead story, columns and photos) from every stored article that

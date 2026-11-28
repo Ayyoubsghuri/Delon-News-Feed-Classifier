@@ -2,9 +2,9 @@ import React, { useEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion, useMotionValue, useTransform, animate } from "framer-motion";
 import {
   RefreshCw, Newspaper, Search, X, Loader2, Plus, Trash2, Check, Settings, ArrowRight, MoreVertical,
-  Rss, Type, Sparkles, Palette, Clock, Database, ChevronLeft, BarChart3, BadgeCheck, LayoutGrid,
+  Rss, Type, Sparkles, Palette, Clock, Database, ChevronLeft, BarChart3, LayoutGrid, Bookmark, Inbox,
 } from "lucide-react";
-import { Pills, Segmented, SectionHead, NewsCard, CardDeck, StoryRow, StoryList, LayoutToggle, Sheet, Empty, Header, RoundBtn, arAgo } from "./ui";
+import { Pills, Segmented, SectionHead, NewsCard, CardDeck, StoryRow, StoryList, LayoutToggle, Sheet, Empty, Skeleton, Header, RoundBtn, arAgo, arCount } from "./ui";
 import { firstImage } from "../lib/format";
 import { CATEGORIES } from "./engine/classify";
 import { buildNewspaper, collect, savePdf } from "./engine/newspaper";
@@ -158,7 +158,7 @@ export function HomeScreen({ articles, readIds, onOpen, onMore, onBookmark, sync
       </div>
 
       {list.length === 0 ? (
-        <Empty icon="📰" title={syncing ? "جاري جلب الأخبار…" : "لا توجد أخبار بعد"} text={syncing ? "يتم قراءة كل المصادر…" : "اسحب للأسفل لتحديث الأخبار"} />
+        syncing ? <Skeleton layout={layout} /> : <Empty icon={Inbox} title="لا توجد أخبار بعد" text="اسحب للأسفل أو اضغط على زر التحديث لجلب أخبار اليوم." />
       ) : layout !== "cards" ? (
         <NormalFeed list={list} readIds={readIds} onOpen={onOpen} last={last} onSync={onSync} />
       ) : (
@@ -228,7 +228,7 @@ export function RehamnaScreen({ articles, readIds, onOpen, onMore, onBookmark, n
       </div>
       <div className={`${layout === "cards" ? "space-y-4 px-4" : ""} pt-2 pb-32`}>
         {shown.length === 0 ? (
-          <Empty icon="🗞️" title={reh.length ? "لا توجد أخبار في هذه الفترة" : "لا توجد أخبار عن الرحامنة بعد"}
+          <Empty icon={Newspaper} title={reh.length ? "لا توجد أخبار في هذه الفترة" : "لا توجد أخبار عن الرحامنة بعد"}
             text={reh.length ? "اختر الأسبوع أو الكل لرؤية أخبار أقدم." : "حدّث الأخبار من الصفحة الرئيسية."} />
         ) : (
           layout === "cards"
@@ -265,7 +265,7 @@ function NewspaperSheet({ articles, onClose, notify }) {
       const doc = await buildNewspaper(picked, { days, editorial, onProgress: (msg, p) => setBusy({ msg, p }) });
       const d = new Date();
       await savePdf(doc, `rehamna-${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}.pdf`);
-      notify("الجريدة جاهزة ✓");
+      notify("الجريدة جاهزة");
       onClose();
     } catch (e) {
       console.error(e);
@@ -322,7 +322,7 @@ export function SavedScreen({ articles, readIds, onOpen, onBookmark }) {
         <Segmented id="saved" value={filter} onChange={setFilter} options={[["all", "الكل"], ["unread", "غير مقروء"], ["read", "مقروء"]]} />
       </div>
       {saved.length === 0 ? (
-        <Empty icon="🔖" title="لا توجد أخبار محفوظة" text="اضغط على علامة الحفظ في أي خبر لتجده هنا." />
+        <Empty icon={Bookmark} title="لا توجد أخبار محفوظة" text="اضغط على علامة الحفظ في أي خبر لتجده هنا." />
       ) : (
         <>
           {group("هذا الأسبوع", week)}
@@ -411,7 +411,7 @@ export function ProfileScreen({ articles, theme, setTheme, notify, onDataChanged
       <div className="flex items-center gap-3 px-5 pt-2" dir="rtl">
         <span className="flex h-14 w-14 items-center justify-center rounded-full bg-[#111] text-[22px] font-bold text-white">D</span>
         <div>
-          <div className="m-ink flex items-center gap-1 text-[17px] font-bold">قارئ Delon <BadgeCheck size={16} className="fill-[#1d9bf0] text-white" /></div>
+          <div className="m-ink text-[17px] font-bold">قارئ Delon</div>
           <span className="mt-1 inline-flex items-center gap-1 rounded-full bg-[var(--m-green-soft)] px-2.5 py-0.5 text-[11px] font-semibold text-[var(--m-green)]">
             يعمل بدون خادم
           </span>
@@ -419,7 +419,7 @@ export function ProfileScreen({ articles, theme, setTheme, notify, onDataChanged
       </div>
 
       <div className="grid grid-cols-3 gap-2.5 px-5 pt-5" dir="rtl">
-        {[[stats.count, "مقروء هذا الشهر"], [stats.time, "مدة القراءة"], [`${stats.streak} أيام`, "سلسلة القراءة", true]].map(([v, l, red]) => (
+        {[[stats.count, "مقروء هذا الشهر"], [stats.time, "مدة القراءة"], [arCount(stats.streak, ["يوم واحد", "يومان", "أيام", "يوما"]).replace(/^0 يوما$/, "0 يوم"), "سلسلة القراءة", true]].map(([v, l, red]) => (
           <div key={l} className="m-card m-shadow rounded-[20px] px-2 py-3.5 text-center">
             <div className={`text-[20px] font-bold leading-none ${red ? "text-[var(--m-green)]" : "m-ink"}`}>{v}</div>
             <div className="m-muted mt-1.5 text-[10.5px]">{l}</div>

@@ -2,7 +2,7 @@ import React, { useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import {
   Plus, Zap, Circle, CalendarDays, Bookmark, Folder, ChevronRight,
-  Newspaper, BarChart3, Settings, RefreshCw,
+  Newspaper, BarChart3, FileText, Settings, RefreshCw,
 } from "lucide-react";
 import { faviconFor } from "../../lib/format";
 
@@ -112,7 +112,7 @@ export default function Sidebar({
         <Row active={is("rehamna")} onClick={() => setFilter({ type: "rehamna" })}
           icon={<Newspaper size={15} className="text-[var(--m-ink)]" />} label="أخبار الرحامنة" dir="rtl" count={counts.rehamna} />
         <Row onClick={onNewspaper}
-          icon={<span className="text-[13px]">🗞️</span>} label="Front page PDF…" />
+          icon={<FileText size={15} className="text-[var(--m-muted)]" />} label="Front page PDF…" />
 
         <div className="mt-4 mb-1 px-2 text-[11px] font-semibold uppercase tracking-wide text-zinc-400">Categories</div>
         {sortedCats.map((cat) => {

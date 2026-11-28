@@ -2,10 +2,9 @@
 // source avatars with a verified tick, minimal grey labels.
 import React, { useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { Bookmark, MoreVertical, Share, Clock, BadgeCheck, Tag, LayoutGrid, LayoutList } from "lucide-react";
+import { Bookmark, MoreVertical, Share, Clock, BadgeCheck, Tag, LayoutGrid, LayoutList, TrendingUp, Newspaper } from "lucide-react";
 import { firstImage, stripHtml, faviconFor } from "../lib/format";
 
-export const CAT_EMOJI = { "شؤون جهوية": "🏛️", "شؤون أمنية": "🚨", "شؤون سياسية": "📜", "مجالس منتخبة": "🗳️", "مختلفات": "🌍" };
 export const CAT_COLORS = {
   "شؤون جهوية": "#2a78d6", "شؤون أمنية": "#e34948", "شؤون سياسية": "#6250d6", "مجالس منتخبة": "#1baf7a", "مختلفات": "#c98500",
 };
@@ -78,10 +77,9 @@ export function Photo({ article, className = "", rounded = "rounded-2xl" }) {
   const [ok, setOk] = useState(true);
   const src = article && firstImage(article);
   if (!src || !ok) {
-    const c = CAT_COLORS[article && article.category] || "#8a8a8f";
     return (
-      <div className={`${className} ${rounded} flex items-center justify-center`} style={{ background: `linear-gradient(140deg, ${c}1f, ${c}47)` }}>
-        <span className="text-3xl">{CAT_EMOJI[article && article.category] || "📰"}</span>
+      <div className={`${className} ${rounded} m-chip-bg relative flex items-center justify-center overflow-hidden`}>
+        <Newspaper size={22} strokeWidth={1.5} className="m-faint" />
       </div>
     );
   }
@@ -144,7 +142,7 @@ export function SectionHead({ title, action, onAction }) {
 
 export const Label = ({ children, className = "" }) => <div className={`m-label ${className}`} dir="rtl">{children}</div>;
 
-/** Is this a "hot" story (🔥)? Today's stories about Rehamna or with a photo near the top. */
+/** Is this a trending story? Recent stories about Rehamna or with a photo. */
 export const isHot = (a) => {
   const d = new Date(a.pubDate);
   return !isNaN(d) && Date.now() - d < 12 * 3600000 && (a.rehamna || !!firstImage(a));
@@ -156,8 +154,13 @@ export function NewsCard({ article, onOpen, onMore, onBookmark, index = 0, unrea
     <motion.div initial={animate ? { opacity: 0, y: 16 } : false} animate={{ opacity: 1, y: 0 }} transition={{ delay: Math.min(index, 8) * 0.04, duration: 0.4 }}
       onClick={() => onOpen(article)} className="m-card m-shadow cursor-pointer rounded-[28px] p-4 active:scale-[0.99]">
       <SourceHeader article={article} onMore={onMore} />
-      <h3 dir="rtl" className={`mt-3 line-clamp-3 text-[17px] font-bold leading-[1.55] ${unread ? "m-ink" : "m-muted"}`}>
-        {stripHtml(article.title)}{isHot(article) ? " 🔥" : ""}
+      {isHot(article) && (
+        <div className="mt-3 inline-flex items-center gap-1 rounded-full bg-[var(--m-green-soft)] px-2.5 py-0.5 text-[11px] font-semibold text-[var(--m-green)]" dir="rtl">
+          <TrendingUp size={12} /> رائج
+        </div>
+      )}
+      <h3 dir="rtl" className={`mt-2 line-clamp-3 text-[16.5px] font-bold leading-[1.6] ${unread ? "m-ink" : "m-muted"}`}>
+        {stripHtml(article.title)}
       </h3>
       <Photo article={article} className="mt-3 aspect-[16/10] w-full" rounded="rounded-[22px]" />
       <div className="m-ink mt-3 flex items-center gap-4 px-1 text-[12.5px] font-medium" dir="rtl">
@@ -285,14 +288,54 @@ export function SheetAction({ icon, label, onClick, danger }) {
   );
 }
 
-export function Empty({ icon, title, text }) {
+export function Empty({ icon: Icon = Newspaper, title, text }) {
   return (
-    <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="flex flex-col items-center px-8 py-14 text-center">
-      <motion.div animate={{ y: [0, -6, 0] }} transition={{ duration: 3.5, repeat: Infinity }} className="mb-4 text-5xl">{icon}</motion.div>
-      <div className="m-ink text-[17px] font-bold">{title}</div>
-      {text && <div className="m-muted mt-1 text-[13px]">{text}</div>}
+    <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="flex flex-col items-center px-8 py-16 text-center">
+      <div className="m-card m-shadow mb-4 flex h-16 w-16 items-center justify-center rounded-full">
+        {typeof Icon === "string" ? <Newspaper size={26} strokeWidth={1.6} className="m-muted" /> : <Icon size={26} strokeWidth={1.6} className="m-muted" />}
+      </div>
+      <div className="m-ink text-[16px] font-bold">{title}</div>
+      {text && <div className="m-muted mt-1 max-w-[260px] text-[13px] leading-relaxed">{text}</div>}
     </motion.div>
   );
+}
+
+/** Loading placeholders that pulse while stories are fetched. */
+export function Skeleton({ layout = "normal", count = 5 }) {
+  const bar = "rounded-full bg-[var(--m-chip)]";
+  if (layout === "cards") {
+    return (
+      <div className="space-y-4 px-4 pt-4">
+        {Array.from({ length: 2 }).map((_, i) => (
+          <div key={i} className="m-card m-shadow animate-pulse rounded-[28px] p-4">
+            <div className="flex items-center gap-2.5" dir="rtl"><span className="h-9 w-9 rounded-full bg-[var(--m-chip)]" /><span className={`${bar} h-3 w-28`} /></div>
+            <div className={`${bar} mt-4 h-3.5 w-11/12`} /><div className={`${bar} mt-2 h-3.5 w-2/3`} />
+            <div className="mt-3 aspect-[16/10] rounded-[22px] bg-[var(--m-chip)]" />
+          </div>
+        ))}
+      </div>
+    );
+  }
+  return (
+    <div className="px-4 pt-4">
+      <div className="m-card m-shadow m-divide animate-pulse overflow-hidden rounded-[24px] py-1">
+        {Array.from({ length: count }).map((_, i) => (
+          <div key={i} className="flex items-center gap-3 px-5 py-3" dir="rtl">
+            <span className="h-[72px] w-[72px] shrink-0 rounded-[16px] bg-[var(--m-chip)]" />
+            <div className="flex-1 space-y-2"><div className={`${bar} h-3 w-11/12`} /><div className={`${bar} h-3 w-3/4`} /><div className={`${bar} h-2.5 w-1/3`} /></div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+/** Arabic count with the right noun form: 1 يوم · 2 يومان · 3–10 أيام · 11+ يوما. */
+export function arCount(n, [one, two, few, many]) {
+  if (n === 1) return one;
+  if (n === 2) return two;
+  if (n >= 3 && n <= 10) return `${n} ${few}`;
+  return `${n} ${many}`;
 }
 
 /** Screen header: small date + big bold title, round icon buttons. */

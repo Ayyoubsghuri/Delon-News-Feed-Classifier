@@ -1,8 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import {
-  ExternalLink, Bookmark, Trash2, Share2, ChevronLeft, CircleDot, Sparkles, Loader2,
-} from "lucide-react";
+  ExternalLink, Bookmark, Trash2, Share2, ChevronLeft, CircleDot, Sparkles, Loader2, Newspaper } from "lucide-react";
 import { timeAgo, firstImage, toParagraphs, stripHtml } from "../../lib/format";
 import { fetchJSON, openExternal } from "../../lib/api";
 
@@ -46,7 +45,7 @@ export default function ArticleView({
           transition={{ opacity: { duration: 0.4 }, scale: { duration: 0.4 }, y: { duration: 4, repeat: Infinity, ease: "easeInOut" } }}
           className="text-5xl mb-3 opacity-40"
         >
-          📰
+          <Newspaper size={44} strokeWidth={1.3} />
         </motion.div>
         <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.15 }} className="text-sm">
           No article selected

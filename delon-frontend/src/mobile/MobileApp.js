@@ -77,9 +77,9 @@ export default function MobileApp() {
     try {
       const first = !(await kvGet("sync.last", null));
       const r = await syncAll({ firstRun: first, onProgress: ({ done, total }) => setProgress(done / total) });
-      notify(r.added ? `${r.added} new articles` : "You're up to date");
+      notify(r.added ? (r.added === 1 ? "خبر جديد واحد" : r.added === 2 ? "خبران جديدان" : `${r.added} أخبار جديدة`) : "لا توجد أخبار جديدة");
     } catch (e) {
-      notify("Update failed — check the internet connection");
+      notify("تعذر التحديث — تحقق من الاتصال بالإنترنت");
     } finally {
       syncingRef.current = false;
       setSyncing(false);
@@ -180,7 +180,7 @@ export default function MobileApp() {
                   className={`relative flex h-12 w-12 items-center justify-center rounded-full ${active ? "text-white" : "m-ink m-chip-bg"}`}>
                   {active && (
                     <motion.span layoutId="nav-active" className="absolute inset-0 rounded-full"
-                      style={{ background: "radial-gradient(circle at 50% 35%, #5fd08f, var(--m-green) 70%)", boxShadow: "0 0 0 5px var(--m-green-soft), 0 8px 22px -4px var(--m-green)" }}
+                      style={{ background: "var(--m-green)", boxShadow: "0 4px 12px -4px var(--m-green)" }}
                       transition={{ type: "spring", stiffness: 500, damping: 36 }} />
                   )}
                   <Icon size={20} strokeWidth={active ? 2.2 : 1.8} className="relative" />
