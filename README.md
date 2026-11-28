@@ -122,12 +122,13 @@ runs inside the phone:
 - **AI summaries / editorial**: optional — paste an OpenRouter key in Settings.
 - Manage sources (add a site, remove a site) and edit the Rehamna words in Settings.
 
-Its own mobile design — a vintage **"Gazette" newspaper look**: cream paper, dark-brown ink and
-rust accents, serif headlines, a **DELON** masthead with volume number, section tabs
-(الصفحة الأولى + categories), a framed lead story with photo credit, an "In this edition"
-grid, dispatch rows, a "Dispatch" article view with an enlarged first word and reading
-progress, **The Archives** for saved stories, a Rehamna edition page (today + yesterday by
-default) and a night mode. Preview it in a browser with `http://localhost:3000/?mobile=1`.
+Its own mobile design, in the same **editorial reading-app style as the desktop** (cream paper,
+black ink, brick-red accent, DM Serif Display + Noto Naskh headlines): "D Delon" header, black
+category pills, a featured photo card, stories grouped by Today / Yesterday with red category
+labels and reading time, a full-bleed article photo with floating buttons, a thin reading
+progress bar, an enlarged red first word and pull-quote, a floating **Aa · ✨ · bookmark · share**
+toolbar, **Saved** with All / Unread / Read, a Rehamna page, and a **Profile** with reading stats
+(read this month, reading time, streak) and settings. Preview it in a browser with `http://localhost:3000/?mobile=1`.
 
 <p align="center">
   <img src="screenshots/mobile-home.png" width="24%" alt="Home" />

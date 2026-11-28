@@ -17,9 +17,9 @@ export function Modal({ title, onClose, children, wide }) {
         animate={{ opacity: 1, y: 0, scale: 1 }}
         exit={{ opacity: 0, y: 30, scale: 0.97 }}
         transition={{ type: "spring", stiffness: 380, damping: 32 }}
-        className={`w-full ${wide ? "sm:max-w-5xl h-[92vh]" : "sm:max-w-md"} max-h-[92vh] overflow-hidden rounded-t-2xl sm:rounded-xl bg-white dark:bg-[#2a2a2d] shadow-2xl flex flex-col`}>
-        <div className="flex items-center border-b border-black/10 dark:border-white/10 px-4 py-3">
-          <h2 className="flex-1 text-[15px] font-semibold text-zinc-900 dark:text-white">{title}</h2>
+        className={`w-full ${wide ? "sm:max-w-5xl h-[92vh]" : "sm:max-w-md"} max-h-[92vh] overflow-hidden rounded-t-2xl sm:rounded-xl m-paper shadow-2xl flex flex-col`}>
+        <div className="flex items-center border-b border-[var(--m-line)] px-4 py-3">
+          <h2 className="flex-1 text-[15px] font-semibold m-ink">{title}</h2>
           <button className="tb-btn" onClick={onClose}><X size={17} /></button>
         </div>
         <div className="flex-1 overflow-y-auto">{children}</div>
@@ -28,9 +28,9 @@ export function Modal({ title, onClose, children, wide }) {
   );
 }
 
-const field = "w-full rounded-md border border-black/15 dark:border-white/15 bg-white dark:bg-zinc-900 px-3 py-2 text-sm text-zinc-900 dark:text-white outline-none focus:ring-2 focus:ring-blue-500/50";
-const primary = "inline-flex items-center justify-center gap-2 rounded-md bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 disabled:opacity-50";
-const secondary = "inline-flex items-center justify-center gap-2 rounded-md bg-black/[0.06] dark:bg-white/10 px-4 py-2 text-sm font-medium text-zinc-800 dark:text-zinc-100 hover:bg-black/10";
+const field = "w-full rounded-md border border-[var(--m-line)] bg-[var(--m-card)] px-3 py-2 text-sm m-ink outline-none focus:ring-2 focus:ring-[#a93a2c]/40";
+const primary = "inline-flex items-center justify-center gap-2 rounded-md bg-[#1c1917] px-4 py-2 text-sm font-medium text-[#f3eee5] hover:bg-black dark:bg-[#f1ece4] dark:text-[#1c1917] disabled:opacity-50";
+const secondary = "inline-flex items-center justify-center gap-2 rounded-md bg-black/[0.06] dark:bg-white/10 px-4 py-2 text-sm font-medium m-ink hover:bg-black/10";
 
 export function AddFeedDialog({ onClose, notify }) {
   const [url, setUrl] = useState("");
@@ -103,26 +103,26 @@ export function NewspaperDialog({ onClose, count }) {
 
         <div>
           <div className="mb-2 text-xs font-semibold uppercase tracking-wide text-zinc-400">Period</div>
-          <div className="grid grid-cols-4 gap-1 rounded-lg bg-black/[0.05] dark:bg-white/10 p-1">
+          <div className="grid grid-cols-4 gap-1 rounded-lg bg-[var(--m-chip)] p-1">
             {ranges.map(([d, label]) => (
               <button key={d} onClick={() => setDays(d)}
-                className={`relative rounded-md py-1.5 text-[13px] ${days === d ? "text-zinc-900 dark:text-white font-medium" : "text-zinc-600 dark:text-zinc-300"}`}>
-                {days === d && <motion.span layoutId="days-pill" className="absolute inset-0 rounded-md bg-white dark:bg-zinc-700 shadow" transition={{ type: "spring", stiffness: 500, damping: 38 }} />}
+                className={`relative rounded-md py-1.5 text-[13px] ${days === d ? "m-ink font-medium" : "text-zinc-600 dark:text-zinc-300"}`}>
+                {days === d && <motion.span layoutId="days-pill" className="absolute inset-0 rounded-md bg-[var(--m-card)] shadow" transition={{ type: "spring", stiffness: 500, damping: 38 }} />}
                 <span className="relative">{label}</span>
               </button>
             ))}
           </div>
         </div>
 
-        <label className="flex items-center justify-between text-sm text-zinc-700 dark:text-zinc-200">
+        <label className="flex items-center justify-between text-sm m-ink">
           Max articles
           <input type="number" min={1} max={120} value={limit} onChange={(e) => setLimit(Math.max(1, Math.min(120, +e.target.value || 1)))}
             className={`${field} !w-24 text-right`} />
         </label>
 
-        <label className="flex items-center justify-between text-sm text-zinc-700 dark:text-zinc-200">
+        <label className="flex items-center justify-between text-sm m-ink">
           <span>AI-written editorial <span className="block text-xs text-zinc-400">Uses OPENROUTER_API_KEY when configured</span></span>
-          <input type="checkbox" checked={ai} onChange={(e) => setAi(e.target.checked)} className="h-4 w-4 accent-blue-600" />
+          <input type="checkbox" checked={ai} onChange={(e) => setAi(e.target.checked)} className="h-4 w-4 accent-[#a93a2c]" />
         </label>
 
         <div className="flex flex-col-reverse sm:flex-row justify-end gap-2 pt-1">
@@ -159,7 +159,7 @@ export function SettingsDialog({ onClose, theme, setTheme, onSaved, firstRun }) 
     <Modal title={firstRun ? "Connect to your Delon server" : "Settings"} onClose={onClose}>
       <div className="space-y-5 p-4">
         <div>
-          <div className="mb-1 text-sm font-medium text-zinc-800 dark:text-zinc-100">Server address</div>
+          <div className="mb-1 text-sm font-medium m-ink">Server address</div>
           <p className="mb-2 text-xs text-zinc-500">
             {isNative()
               ? "The Android app reads news from the Delon backend running on your PC (same Wi-Fi) or online server."
@@ -175,12 +175,12 @@ export function SettingsDialog({ onClose, theme, setTheme, onSaved, firstRun }) 
         </div>
 
         <div>
-          <div className="mb-2 text-sm font-medium text-zinc-800 dark:text-zinc-100">Appearance</div>
-          <div className="grid grid-cols-3 gap-1 rounded-lg bg-black/[0.05] dark:bg-white/10 p-1">
+          <div className="mb-2 text-sm font-medium m-ink">Appearance</div>
+          <div className="grid grid-cols-3 gap-1 rounded-lg bg-[var(--m-chip)] p-1">
             {["system", "light", "dark"].map((t) => (
               <button key={t} onClick={() => setTheme(t)}
-                className={`relative rounded-md py-1.5 text-[13px] capitalize ${theme === t ? "text-zinc-900 dark:text-white font-medium" : "text-zinc-600 dark:text-zinc-300"}`}>
-                {theme === t && <motion.span layoutId="theme-pill" className="absolute inset-0 rounded-md bg-white dark:bg-zinc-700 shadow" transition={{ type: "spring", stiffness: 500, damping: 38 }} />}
+                className={`relative rounded-md py-1.5 text-[13px] capitalize ${theme === t ? "m-ink font-medium" : "text-zinc-600 dark:text-zinc-300"}`}>
+                {theme === t && <motion.span layoutId="theme-pill" className="absolute inset-0 rounded-md bg-[var(--m-card)] shadow" transition={{ type: "spring", stiffness: 500, damping: 38 }} />}
                 <span className="relative">{t}</span>
               </button>
             ))}

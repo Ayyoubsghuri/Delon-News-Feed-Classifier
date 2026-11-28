@@ -2,26 +2,26 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion, MotionConfig } from "framer-motion";
 import toast, { Toaster } from "react-hot-toast";
-import { Home, Newspaper, Bookmark, BarChart3, Settings } from "lucide-react";
+import { Home, Newspaper, Bookmark, User } from "lucide-react";
 import "../css/index.css";
-import "./gazette.css";
+import "../css/murekkep.css";
 
-import { HomeScreen, RehamnaScreen, SavedScreen, StatsScreen, SettingsScreen } from "./Screens";
+import { HomeScreen, RehamnaScreen, SavedScreen, StatsScreen, ProfileScreen } from "./Screens";
+import { readMinutes } from "./ui";
 import ArticleScreen from "./ArticleScreen";
 import { syncAll, loadArticles, rememberDeleted } from "./engine/feeds";
 import { putArticles, deleteArticle, kvGet } from "./engine/store";
 
 const TABS = [
-  ["home", "Front", Home],
-  ["rehamna", "Rehamna", Newspaper],
-  ["saved", "Saved", Bookmark],
-  ["stats", "Ledger", BarChart3],
-  ["settings", "Desk", Settings],
+  ["home", "الرئيسية", Home],
+  ["rehamna", "الرحامنة", Newspaper],
+  ["saved", "المحفوظات", Bookmark],
+  ["settings", "الملف", User],
 ];
 const AUTO_SYNC_MIN = 30;
 
 const notify = (text) =>
-  toast(text, { position: "bottom-center", className: "!rounded-full !text-[13px] !font-semibold !bg-[#2a2119] !text-[#f3ecdf]" });
+  toast(text, { position: "bottom-center", className: "!rounded-full !text-[13px] !font-semibold !bg-[#1c1917] !text-[#f3eee5]" });
 
 function useStored(key, initial) {
   const [v, setV] = useState(() => {
@@ -119,15 +119,21 @@ export default function MobileApp() {
   const openArticle = (a) => {
     setOpen(a);
     setReadList((p) => Array.from(new Set([...p, a.id])).slice(-8000));
+    try {
+      const log = JSON.parse(localStorage.getItem("delon.m.readlog") || "[]");
+      log.push({ id: a.id, t: Date.now(), min: readMinutes(a) });
+      localStorage.setItem("delon.m.readlog", JSON.stringify(log.slice(-3000)));
+    } catch (_) {}
   };
 
-  const toggleBookmark = async () => {
-    const updated = { ...open, bookmarked: !open.bookmarked };
-    setOpen(updated);
+  const toggleBookmark = async (target) => {
+    const base = target && target.id ? target : open;
+    const updated = { ...base, bookmarked: !base.bookmarked };
+    if (open && open.id === updated.id) setOpen(updated);
     setArticles((list) => list.map((a) => (a.id === updated.id ? updated : a)));
     const { rehamna, ...plain } = updated;
     await putArticles([plain]);
-    notify(updated.bookmarked ? "Saved" : "Removed from saved");
+    notify(updated.bookmarked ? "تم الحفظ في المحفوظات" : "أزيل من المحفوظات");
   };
 
   const remove = async () => {
@@ -135,7 +141,7 @@ export default function MobileApp() {
     await rememberDeleted(open);
     setArticles((list) => list.filter((a) => a.id !== open.id));
     setOpen(null);
-    notify("Article deleted");
+    notify("تم حذف الخبر");
   };
 
   const switchTab = (t) => {
@@ -144,16 +150,16 @@ export default function MobileApp() {
   };
 
   const screens = {
-    home: <HomeScreen articles={articles} readIds={readIds} onOpen={openArticle} syncing={syncing} progress={progress} last={last} onSync={sync} scrollRef={scrollRef} onMenu={() => setTab("settings")} />,
+    home: <HomeScreen articles={articles} readIds={readIds} onOpen={openArticle} syncing={syncing} progress={progress} last={last} onSync={sync} scrollRef={scrollRef} goSaved={() => setTab("saved")} />,
     rehamna: <RehamnaScreen articles={articles} readIds={readIds} onOpen={openArticle} notify={notify} />,
-    saved: <SavedScreen articles={articles} readIds={readIds} onOpen={openArticle} goFront={() => setTab("home")} />,
+    saved: <SavedScreen articles={articles} readIds={readIds} onOpen={openArticle} onBookmark={toggleBookmark} />,
     stats: <StatsScreen articles={articles} />,
-    settings: <SettingsScreen theme={theme} setTheme={setTheme} notify={notify} onDataChanged={reload} />,
+    settings: <ProfileScreen articles={articles} theme={theme} setTheme={setTheme} notify={notify} onDataChanged={reload} openStats={() => setTab("stats")} />,
   };
 
   return (
     <MotionConfig reducedMotion="user">
-      <div className="mobile-app gz fixed inset-0 antialiased">
+      <div className="mobile-app m-app fixed inset-0 antialiased">
         <div ref={scrollRef} className="no-scrollbar h-full overflow-y-auto overscroll-contain">
           <motion.div key={tab} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}>
@@ -162,16 +168,16 @@ export default function MobileApp() {
         </div>
 
         {/* bottom tab bar */}
-        <nav className="paper line absolute inset-x-0 bottom-0 z-30 border-t pb-[env(safe-area-inset-bottom)]">
-          <div className="grid h-[62px] grid-cols-5">
+        <nav className="m-paper m-line absolute inset-x-0 bottom-0 z-30 border-t pb-[env(safe-area-inset-bottom)]">
+          <div className="grid h-[60px] grid-cols-4" dir="rtl">
             {TABS.map(([id, label, Icon]) => {
-              const active = tab === id;
+              const active = tab === id || (id === "settings" && tab === "stats");
               return (
-                <motion.button key={id} whileTap={{ scale: 0.86 }} onClick={() => switchTab(id)}
-                  className={`relative flex flex-col items-center justify-center gap-1 ${active ? "rust" : "muted"}`}>
-                  {active && <motion.span layoutId="tab-line" className="bg-rust absolute inset-x-5 top-0 h-[2px]" />}
-                  <Icon size={20} strokeWidth={active ? 2.4 : 1.8} fill={active ? "currentColor" : "none"} fillOpacity={active ? 0.15 : 0} />
-                  <span className="label" style={{ fontSize: 8.5, letterSpacing: "0.14em" }}>{label}</span>
+                <motion.button key={id} whileTap={{ scale: 0.88 }} onClick={() => switchTab(id)}
+                  className={`relative flex flex-col items-center justify-center gap-1 ${active ? "m-red" : "m-muted"}`}>
+                  <Icon size={20} strokeWidth={active ? 2.3 : 1.8} />
+                  <span className="text-[10.5px] font-semibold">{label}</span>
+                  {active && <motion.span layoutId="tab-dot" className="m-bg-red absolute bottom-1.5 h-1 w-1 rounded-full" />}
                 </motion.button>
               );
             })}
@@ -180,7 +186,7 @@ export default function MobileApp() {
 
         <AnimatePresence>
           {open && (
-            <ArticleScreen key={open.id} article={open} onBack={() => setOpen(null)} onToggleBookmark={toggleBookmark} onDelete={remove} notify={notify} />
+            <ArticleScreen key={open.id} article={open} onBack={() => setOpen(null)} onToggleBookmark={() => toggleBookmark(open)} onDelete={remove} notify={notify} />
           )}
         </AnimatePresence>
         <Toaster containerStyle={{ bottom: "calc(env(safe-area-inset-bottom) + 76px)" }} />

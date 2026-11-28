@@ -8,8 +8,8 @@ export default function ArticleList({
   onToggleSidebar, onBack, loading, isRehamna, onNewspaper,
 }) {
   return (
-    <section className="flex h-full w-full flex-col bg-white dark:bg-[#1c1c1e] border-r border-black/10 dark:border-white/10">
-      <header className="shrink-0 border-b border-black/[0.06] dark:border-white/10 pt-safe">
+    <section className="flex h-full w-full flex-col m-paper border-r border-[var(--m-line)]">
+      <header className="shrink-0 border-b border-[var(--m-line)] pt-safe">
         <div className="flex h-12 items-center gap-1 px-3 text-zinc-500">
           {onBack ? (
             <button className="tb-btn" onClick={onBack} title="Back"><ChevronLeft size={20} /></button>
@@ -18,25 +18,25 @@ export default function ArticleList({
           )}
           <button className="tb-btn" onClick={onMarkAllRead} title="Mark all as read"><CheckCheck size={17} /></button>
           {isRehamna && (
-            <button className="tb-btn !w-auto px-2 text-[12px] font-medium text-emerald-700 dark:text-emerald-400"
+            <button className="tb-btn !w-auto px-2 text-[12px] font-medium text-[#a93a2c] dark:text-[#d8644f]"
               onClick={onNewspaper} title="Generate front-page PDF">
               <FileDown size={15} className="mr-1" /> PDF
             </button>
           )}
           <div className="ml-auto text-right">
-            <div className="text-[13px] font-semibold text-zinc-800 dark:text-zinc-100 leading-tight" dir="auto">{title}</div>
+            <div className="text-[13px] font-semibold m-ink leading-tight" dir="auto">{title}</div>
             <div className="text-[11px] text-zinc-400 leading-tight">{articles.length} items</div>
           </div>
         </div>
         <div className="px-3 pb-2">
-          <label className="flex items-center gap-2 rounded-md bg-black/[0.05] dark:bg-white/[0.08] px-2 py-1.5 text-zinc-500">
+          <label className="flex items-center gap-2 rounded-md bg-[var(--m-chip)] px-2 py-1.5 text-zinc-500">
             <Search size={14} />
             <input
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Search"
               dir="auto"
-              className="w-full bg-transparent text-[13px] text-zinc-800 dark:text-zinc-100 outline-none placeholder:text-zinc-400"
+              className="w-full bg-transparent text-[13px] m-ink outline-none placeholder:text-zinc-400"
             />
           </label>
         </div>
@@ -71,7 +71,7 @@ export default function ArticleList({
                 <motion.button
                   whileTap={{ scale: 0.985 }}
                   onClick={() => onSelect(a)}
-                  className={`relative block w-full border-b border-black/[0.05] dark:border-white/[0.06] px-4 py-3 text-left transition-colors
+                  className={`relative block w-full border-b border-[var(--m-line)] px-4 py-3 text-left transition-colors
                     ${active ? "" : "hover:bg-black/[0.025] dark:hover:bg-white/[0.04]"}`}
                 >
                   {active && (
@@ -81,9 +81,12 @@ export default function ArticleList({
                       transition={{ type: "spring", stiffness: 520, damping: 42 }}
                     />
                   )}
+                  {a.category && (
+                    <div className="relative mb-0.5 text-[11px] font-bold text-[#a93a2c] dark:text-[#d8644f]" dir="auto">{a.category}</div>
+                  )}
                   <h3
                     dir="auto"
-                    className={`relative text-[14px] transition-colors duration-300 leading-snug line-clamp-3 ${unread ? "font-bold text-zinc-900 dark:text-white" : "font-medium text-zinc-500 dark:text-zinc-400"}`}
+                    className={`m-serif relative text-[15px] transition-colors duration-300 leading-[1.6] line-clamp-3 ${unread ? "font-bold m-ink" : "font-medium m-muted"}`}
                   >
                     {stripHtml(a.title)}
                   </h3>
@@ -91,12 +94,9 @@ export default function ArticleList({
                     <motion.span
                       animate={{ scale: unread ? 1 : 0.75 }}
                       transition={{ type: "spring", stiffness: 500, damping: 20 }}
-                      className={`h-[7px] w-[7px] shrink-0 rounded-full border transition-colors duration-300 ${unread ? "border-blue-500 bg-blue-500" : "border-zinc-300 dark:border-zinc-600"}`}
+                      className={`h-[7px] w-[7px] shrink-0 rounded-full border transition-colors duration-300 ${unread ? "border-[#a93a2c] bg-[#a93a2c]" : "border-zinc-300 dark:border-zinc-600"}`}
                     />
                     <span className="truncate">{a.source || a.author}</span>
-                    {a.category && (
-                      <span className="hidden sm:inline truncate rounded bg-black/[0.05] dark:bg-white/10 px-1.5 py-[1px] text-[10px]" dir="rtl">{a.category}</span>
-                    )}
                     <span className="ml-auto shrink-0 tabular-nums">{timeAgo(a.pubDate || a.time || a.timestamp)}</span>
                   </div>
                 </motion.button>
