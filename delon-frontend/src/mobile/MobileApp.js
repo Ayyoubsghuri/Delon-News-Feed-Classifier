@@ -176,10 +176,10 @@ export default function MobileApp() {
               const active = tab === id || (id === "settings" && tab === "stats");
               return (
                 <motion.button key={id} whileTap={{ scale: 0.86 }} onClick={() => switchTab(id)} aria-label={label}
-                  className={`relative flex h-12 w-12 items-center justify-center rounded-full ${active ? "text-white dark:text-[#111]" : "m-ink m-chip-bg"}`}>
+                  className={`relative flex h-12 w-12 items-center justify-center rounded-full ${active ? "text-white" : "m-ink m-chip-bg"}`}>
                   {active && (
-                    <motion.span layoutId="nav-active" className="m-bg-ink absolute inset-0 rounded-full"
-                      style={{ boxShadow: "0 0 0 4px var(--m-green-soft), 0 6px 16px -4px var(--m-green)" }}
+                    <motion.span layoutId="nav-active" className="absolute inset-0 rounded-full"
+                      style={{ background: "radial-gradient(circle at 50% 35%, #5fd08f, var(--m-green) 70%)", boxShadow: "0 0 0 5px var(--m-green-soft), 0 8px 22px -4px var(--m-green)" }}
                       transition={{ type: "spring", stiffness: 500, damping: 36 }} />
                   )}
                   <Icon size={20} strokeWidth={active ? 2.2 : 1.8} className="relative" />

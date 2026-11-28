@@ -7,9 +7,10 @@
 @font-face { font-family: "MPlex"; src: url("../fonts-m/IBMPlexSansArabic-Bold.ttf") format("truetype"); font-weight: 700 900; }
 
 :root {
-  --m-paper: #f6f6f4;
+  --m-paper: #f5f6f4;
   --m-card: #ffffff;
-  --m-chip: #ececea;
+  --m-chip: #eceeeb;
+  --m-mint: #d4ead6;
   --m-line: #e6e6e3;
   --m-ink: #111111;
   --m-muted: #8a8a8f;
@@ -25,6 +26,7 @@
   --m-paper: #0f1110;
   --m-card: #1a1c1b;
   --m-chip: #262827;
+  --m-mint: #12261a;
   --m-line: #2a2d2b;
   --m-ink: #f3f3f1;
   --m-muted: #9a9a9f;
@@ -40,9 +42,7 @@
 .m-app {
   color: var(--m-ink);
   font-family: "MPlex", "SFPro", system-ui, sans-serif;
-  background:
-    radial-gradient(120% 60% at 50% 115%, var(--m-green-soft) 0%, transparent 60%),
-    var(--m-paper);
+  background: linear-gradient(180deg, var(--m-paper) 0%, var(--m-paper) 30%, var(--m-mint) 100%);
   background-attachment: fixed;
 }
 .m-display, .m-serif, .m-sans { font-family: "MPlex", "SFPro", system-ui, sans-serif; }

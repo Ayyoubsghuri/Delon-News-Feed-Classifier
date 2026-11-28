@@ -9,14 +9,14 @@ import { summarize } from "./engine/ai";
 function useReader() {
   const [r, setR] = useState(() => {
     try {
-      return { size: 18, fade: true, ...JSON.parse(localStorage.getItem("delon.reader3") || "{}") };
+      return { size: 17, fade: false, ...JSON.parse(localStorage.getItem("delon.reader4") || "{}") };
     } catch (_) {
-      return { size: 18, fade: true };
+      return { size: 17, fade: false };
     }
   });
   useEffect(() => {
     try {
-      localStorage.setItem("delon.reader3", JSON.stringify(r));
+      localStorage.setItem("delon.reader4", JSON.stringify(r));
     } catch (_) {}
   }, [r]);
   return [r, setR];
@@ -95,14 +95,23 @@ export default function ArticleScreen({ article, onBack, onToggleBookmark, onDel
           <SourceHeader article={article}
             right={
               <motion.button whileTap={{ scale: 0.85 }} onClick={() => shareArticle(article)}
-                className="m-line m-ink flex h-10 w-10 items-center justify-center rounded-full border"><Share size={17} /></motion.button>
+                className="m-chip-bg m-ink flex h-10 w-10 items-center justify-center rounded-xl"><Share size={17} /></motion.button>
             } />
 
-          <h1 className="m-ink m-select mt-4 text-[24px] font-bold leading-[1.5]">{stripHtml(article.title)}</h1>
+          {(() => {
+            const words = stripHtml(article.title).split(" ");
+            const cut = Math.max(1, words.length - 3);
+            return (
+              <h1 className="m-ink m-select mt-4 text-[21px] font-medium leading-[1.55]">
+                {words.slice(0, cut).join(" ")}{" "}
+                <span className="text-[27px] font-bold">{words.slice(cut).join(" ")}</span> 🔥
+              </h1>
+            );
+          })()}
           <div className="m-muted mt-1.5 text-[12.5px]">{fmtDate(article.pubDate)}</div>
 
-          <div className="m-line mt-4 flex flex-wrap items-center gap-3 border-y py-3 text-[12.5px]">
-            <span className="m-ink font-semibold">المصدر: <bdi dir="ltr">{article.source}</bdi></span>
+          <div className="mt-3 flex flex-wrap items-center gap-3 text-[13px]">
+            <span className="m-ink font-semibold">بقلم <bdi dir="ltr">{article.source}</bdi></span>
             <span className="h-4 w-px bg-[var(--m-line)]" />
             <span className="m-ink font-semibold">{article.category || "خبر"}</span>
             <span className="h-4 w-px bg-[var(--m-line)]" />
@@ -127,8 +136,11 @@ export default function ArticleScreen({ article, onBack, onToggleBookmark, onDel
                 whileInView={{ opacity: 1 }}
                 viewport={{ root: scrollRef, once: true, margin: "0px 0px -35% 0px" }}
                 transition={{ duration: 0.6 }}
-                className={i === 0 ? "font-semibold" : ""}>
-                {p}
+                >
+                {(() => {
+                  const m = p.match(/^(.+?[.،!؟?])\s+([\s\S]*)$/);
+                  return m && m[1].length < 160 ? (<><b className="font-bold">{m[1]}</b> {m[2]}</>) : p;
+                })()}
               </motion.p>
             ))}
           </div>

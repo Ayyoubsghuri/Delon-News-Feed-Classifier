@@ -1,8 +1,8 @@
 // "Hub" building blocks for the mobile app: white rounded cards, black pills,
 // source avatars with a verified tick, minimal grey labels.
 import React, { useState } from "react";
-import { motion } from "framer-motion";
-import { Bookmark, MoreHorizontal, Share, Clock, BadgeCheck } from "lucide-react";
+import { AnimatePresence, motion } from "framer-motion";
+import { Bookmark, MoreVertical, Share, Clock, BadgeCheck, Tag } from "lucide-react";
 import { firstImage, stripHtml, faviconFor } from "../lib/format";
 
 export const CAT_EMOJI = { "شؤون جهوية": "🏛️", "شؤون أمنية": "🚨", "شؤون سياسية": "📜", "مجالس منتخبة": "🗳️", "مختلفات": "🌍" };
@@ -66,8 +66,8 @@ export function SourceHeader({ article, onMore, right }) {
       {right}
       {onMore && (
         <motion.button whileTap={{ scale: 0.85 }} onClick={(e) => { e.stopPropagation(); onMore(article); }}
-          className="m-line m-ink flex h-9 w-9 items-center justify-center rounded-full border">
-          <MoreHorizontal size={17} />
+          className="m-card m-ink flex h-9 w-9 items-center justify-center rounded-full shadow-[0_1px_6px_rgba(0,0,0,0.08)]">
+          <MoreVertical size={17} />
         </motion.button>
       )}
     </div>
@@ -96,7 +96,7 @@ export function Pills({ options, value, onChange, id }) {
         const active = value === v;
         return (
           <button key={v} onClick={() => onChange(v)}
-            className={`relative shrink-0 rounded-full px-4 py-2 text-[13px] font-semibold ${active ? "text-white dark:text-[#111]" : "m-card m-ink"}`}>
+            className={`relative shrink-0 rounded-full px-4 py-2 text-[13px] font-semibold ${active ? "text-white dark:text-[#111]" : "m-chip-bg m-ink"}`}>
             {active && <motion.span layoutId={`pill-${id}`} className="m-bg-ink absolute inset-0 rounded-full" transition={{ type: "spring", stiffness: 500, damping: 38 }} />}
             <span className="relative">{label}</span>
           </button>
@@ -144,28 +144,80 @@ export function SectionHead({ title, action, onAction }) {
 
 export const Label = ({ children, className = "" }) => <div className={`m-label ${className}`} dir="rtl">{children}</div>;
 
+/** Is this a "hot" story (🔥)? Today's stories about Rehamna or with a photo near the top. */
+export const isHot = (a) => {
+  const d = new Date(a.pubDate);
+  return !isNaN(d) && Date.now() - d < 12 * 3600000 && (a.rehamna || !!firstImage(a));
+};
+
 /** News Hub card: source header, bold headline, big photo, action row. */
-export function NewsCard({ article, onOpen, onMore, onBookmark, index = 0, unread = true }) {
+export function NewsCard({ article, onOpen, onMore, onBookmark, index = 0, unread = true, animate = true }) {
   return (
-    <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: Math.min(index, 8) * 0.04, duration: 0.4 }}
-      onClick={() => onOpen(article)} className="m-card m-shadow cursor-pointer rounded-[26px] p-3.5 active:scale-[0.99]">
+    <motion.div initial={animate ? { opacity: 0, y: 16 } : false} animate={{ opacity: 1, y: 0 }} transition={{ delay: Math.min(index, 8) * 0.04, duration: 0.4 }}
+      onClick={() => onOpen(article)} className="m-card m-shadow cursor-pointer rounded-[28px] p-4 active:scale-[0.99]">
       <SourceHeader article={article} onMore={onMore} />
-      <h3 dir="rtl" className={`mt-3 line-clamp-3 text-[16.5px] font-bold leading-[1.55] ${unread ? "m-ink" : "m-muted"}`}>{stripHtml(article.title)}</h3>
-      <Photo article={article} className="mt-3 aspect-[16/10] w-full" rounded="rounded-[20px]" />
-      <div className="m-muted mt-3 flex items-center gap-3 px-1 text-[12px]" dir="rtl">
-        <span className="flex items-center gap-1"><Clock size={14} /> {readMinutes(article)} د</span>
-        {article.category && <span className="m-chip-bg rounded-full px-2 py-0.5 text-[11px]">{article.category}</span>}
+      <h3 dir="rtl" className={`mt-3 line-clamp-3 text-[17px] font-bold leading-[1.55] ${unread ? "m-ink" : "m-muted"}`}>
+        {stripHtml(article.title)}{isHot(article) ? " 🔥" : ""}
+      </h3>
+      <Photo article={article} className="mt-3 aspect-[16/10] w-full" rounded="rounded-[22px]" />
+      <div className="m-ink mt-3 flex items-center gap-4 px-1 text-[12.5px] font-medium" dir="rtl">
+        <span className="flex items-center gap-1.5"><Clock size={15} /> {readMinutes(article)} د</span>
+        {article.category && <span className="flex items-center gap-1.5"><Tag size={14} /> {article.category}</span>}
         <span className="flex-1" />
         <motion.button whileTap={{ scale: 0.8 }} onClick={(e) => { e.stopPropagation(); onBookmark && onBookmark(article); }}
-          className={`m-line flex h-8 w-8 items-center justify-center rounded-full border ${article.bookmarked ? "m-ink" : ""}`}>
-          <Bookmark size={15} fill={article.bookmarked ? "currentColor" : "none"} />
+          className="m-chip-bg flex h-9 w-9 items-center justify-center rounded-xl">
+          <Bookmark size={16} fill={article.bookmarked ? "currentColor" : "none"} />
         </motion.button>
         <motion.button whileTap={{ scale: 0.8 }} onClick={(e) => { e.stopPropagation(); shareArticle(article); }}
-          className="m-line flex h-8 w-8 items-center justify-center rounded-full border">
-          <Share size={15} />
+          className="m-chip-bg flex h-9 w-9 items-center justify-center rounded-xl">
+          <Share size={16} />
         </motion.button>
       </div>
     </motion.div>
+  );
+}
+
+/** Stacked deck of cards (News Hub "Popular News"): swipe the top card to see the next. */
+export function CardDeck({ articles, onOpen, onMore, onBookmark, readIds }) {
+  const [i, setI] = useState(0);
+  const [dir, setDir] = useState(1);
+  if (!articles.length) return null;
+  const at = (k) => articles[(i + k) % articles.length];
+  const behind = [2, 1].filter((k) => k < articles.length);
+  return (
+    <div className="relative px-4" style={{ paddingTop: behind.length * 30 }}>
+      {behind.map((k) => (
+        <motion.div key={`b-${at(k).id}`}
+          className="m-card absolute inset-x-4 rounded-[28px] px-4 pb-10 pt-3 shadow-[0_6px_20px_-12px_rgba(0,0,0,0.35)]"
+          style={{ top: (behind.length - k) * 30, transform: `scale(${1 - k * 0.06})`, transformOrigin: "top center", opacity: 1 - k * 0.18, zIndex: 3 - k }}>
+          <SourceHeader article={at(k)} />
+        </motion.div>
+      ))}
+      <div className="relative" style={{ zIndex: 5 }}>
+        <AnimatePresence mode="popLayout" custom={dir} initial={false}>
+          <motion.div key={at(0).id} custom={dir}
+            initial={{ opacity: 0, y: -24, scale: 0.94 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={(d) => ({ x: d * 420, rotate: d * 12, opacity: 0, transition: { duration: 0.3 } })}
+            drag="x" dragSnapToOrigin dragElastic={0.6}
+            onDragEnd={(_, info) => {
+              if (Math.abs(info.offset.x) > 90) {
+                setDir(info.offset.x > 0 ? 1 : -1);
+                setI((v) => v + 1);
+              }
+            }}>
+            <NewsCard article={at(0)} onOpen={onOpen} onMore={onMore} onBookmark={onBookmark} unread={!readIds.has(at(0).id)} animate={false} />
+          </motion.div>
+        </AnimatePresence>
+      </div>
+      {articles.length > 1 && (
+        <div className="mt-3 flex justify-center gap-1.5">
+          {articles.slice(0, 6).map((a, k) => (
+            <span key={a.id} className={`h-1.5 rounded-full transition-all ${k === i % articles.length ? "w-5 m-bg-ink" : "w-1.5 bg-[var(--m-faint)]"}`} />
+          ))}
+        </div>
+      )}
+    </div>
   );
 }
 

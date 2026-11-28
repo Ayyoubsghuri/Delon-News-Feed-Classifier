@@ -1,10 +1,10 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion, useMotionValue, useTransform, animate } from "framer-motion";
 import {
-  RefreshCw, Newspaper, Search, X, Loader2, Plus, Trash2, Check, Settings,
+  RefreshCw, Newspaper, Search, X, Loader2, Plus, Trash2, Check, Settings, ArrowRight, MoreVertical,
   Rss, Type, Sparkles, Palette, Clock, Database, ChevronLeft, BarChart3, BadgeCheck,
 } from "lucide-react";
-import { Pills, Segmented, SectionHead, NewsCard, CarouselCard, StoryRow, Sheet, Empty, Header, RoundBtn } from "./ui";
+import { Pills, Segmented, SectionHead, NewsCard, CardDeck, StoryRow, Sheet, Empty, Header, RoundBtn, arAgo } from "./ui";
 import { timeAgo, firstImage } from "../lib/format";
 import { CATEGORIES } from "./engine/classify";
 import { buildNewspaper, collect, savePdf } from "./engine/newspaper";
@@ -56,11 +56,36 @@ function PullToRefresh({ onRefresh, children, scrollRef }) {
 // ---------------------------------------------------------------- home
 const AR_DATE = new Intl.DateTimeFormat("ar-MA", { weekday: "long", day: "numeric", month: "long" });
 
+/** Full-screen list ("News" screen of the reference): back · title · more. */
+export function NewsListPage({ title, articles, readIds, onOpen, onMore, onBookmark, onBack }) {
+  const [limit, setLimit] = useState(20);
+  return (
+    <motion.div className="m-app fixed inset-0 z-[35] overflow-y-auto" initial={{ x: "100%" }} animate={{ x: 0 }} exit={{ x: "100%" }}
+      transition={{ type: "spring", stiffness: 380, damping: 40 }}>
+      <div className="sticky top-0 z-10 pt-[env(safe-area-inset-top)] backdrop-blur-md" style={{ background: "color-mix(in srgb, var(--m-paper) 85%, transparent)" }}>
+        <div className="flex items-center px-4 py-3" dir="rtl">
+          <RoundBtn onClick={onBack}><ArrowRight size={19} /></RoundBtn>
+          <h1 className="m-ink flex-1 text-center text-[18px] font-bold">{title}</h1>
+          <RoundBtn><MoreVertical size={18} /></RoundBtn>
+        </div>
+      </div>
+      <div className="space-y-4 px-4 pb-10 pt-2">
+        {articles.slice(0, limit).map((a, i) => (
+          <NewsCard key={a.id} article={a} index={i} unread={!readIds.has(a.id)} onOpen={onOpen} onMore={onMore} onBookmark={onBookmark} />
+        ))}
+        {articles.length > limit && (
+          <div className="flex justify-center"><button onClick={() => setLimit((l) => l + 20)} className="m-card m-ink m-shadow rounded-full px-6 py-2.5 text-[13px] font-semibold">المزيد</button></div>
+        )}
+      </div>
+    </motion.div>
+  );
+}
+
 export function HomeScreen({ articles, readIds, onOpen, onMore, onBookmark, syncing, progress, last, onSync, scrollRef }) {
   const [section, setSection] = useState("all");
   const [q, setQ] = useState("");
   const [searching, setSearching] = useState(false);
-  const [limit, setLimit] = useState(20);
+  const [listOpen, setListOpen] = useState(false);
 
   const list = useMemo(() => {
     let l = articles;
@@ -71,13 +96,13 @@ export function HomeScreen({ articles, readIds, onOpen, onMore, onBookmark, sync
     }
     return l;
   }, [articles, section, q]);
-  const withPhoto = (a) => !!firstImage(a);
-  const carousel = list.filter((a) => withPhoto(a) && !readIds.has(a.id)).slice(0, 6);
-  const feed = list.filter((a) => !carousel.includes(a));
+  const popular = list.filter((a) => !!firstImage(a)).slice(0, 6);
+  const latest = list.filter((a) => !popular.includes(a)).slice(0, 12);
+  const sectionTitle = section === "all" ? "الأخبار" : section;
 
   return (
     <PullToRefresh onRefresh={onSync} scrollRef={scrollRef}>
-      <Header sub={AR_DATE.format(new Date())} title="Delon"
+      <Header sub={AR_DATE.format(new Date())} title="Delon News"
         right={
           <>
             <RoundBtn onClick={() => setSearching((s) => !s)}>{searching ? <X size={19} /> : <Search size={19} />}</RoundBtn>
@@ -86,7 +111,7 @@ export function HomeScreen({ articles, readIds, onOpen, onMore, onBookmark, sync
         } />
       {syncing && (
         <div className="mx-5 mb-1 h-[3px] overflow-hidden rounded-full bg-[var(--m-line)]">
-          <motion.div className="m-bg-ink h-full rounded-full" animate={{ width: `${Math.max(4, progress * 100)}%` }} />
+          <motion.div className="h-full rounded-full bg-[var(--m-green)]" animate={{ width: `${Math.max(4, progress * 100)}%` }} />
         </div>
       )}
       <AnimatePresence>
@@ -106,30 +131,30 @@ export function HomeScreen({ articles, readIds, onOpen, onMore, onBookmark, sync
         <Empty icon="📰" title={syncing ? "جاري جلب الأخبار…" : "لا توجد أخبار بعد"} text={syncing ? "يتم قراءة كل المصادر…" : "اسحب للأسفل لتحديث الأخبار"} />
       ) : (
         <div className="pb-32">
-          {carousel.length > 0 && (
+          <SectionHead title="الأخبار الرائجة" action="عرض الكل" onAction={() => setListOpen(true)} />
+          <CardDeck articles={popular.length ? popular : list.slice(0, 6)} onOpen={onOpen} onMore={onMore} onBookmark={onBookmark} readIds={readIds} />
+          {latest.length > 0 && (
             <>
-              <div className="flex items-center justify-between px-5 pb-3 pt-6" dir="rtl">
-                <div className="m-label">تابع القراءة</div>
-                <div className="m-muted text-[11.5px]" dir="ltr">{last ? `Updated ${timeAgo(last)}` : ""}</div>
+              <SectionHead title="آخر الأخبار" action={last ? `حُدّث ${arAgo(last)}` : null} onAction={onSync} />
+              <div className="space-y-4 px-4">
+                {latest.map((a, i) => (
+                  <NewsCard key={a.id} article={a} index={i} unread={!readIds.has(a.id)} onOpen={onOpen} onMore={onMore} onBookmark={onBookmark} />
+                ))}
               </div>
-              <div className="flex gap-4 overflow-x-auto px-5" dir="rtl">
-                {carousel.map((a) => <CarouselCard key={a.id} article={a} onOpen={onOpen} />)}
-              </div>
+              {list.length > popular.length + latest.length && (
+                <div className="flex justify-center pt-5">
+                  <button onClick={() => setListOpen(true)} className="m-card m-ink m-shadow rounded-full px-6 py-2.5 text-[13px] font-semibold">عرض كل الأخبار</button>
+                </div>
+              )}
             </>
-          )}
-          <SectionHead title="آخر الأخبار" action={feed.length > limit ? "عرض الكل" : null} onAction={() => setLimit(9999)} />
-          <div className="space-y-4 px-4">
-            {feed.slice(0, limit).map((a, i) => (
-              <NewsCard key={a.id} article={a} index={i} unread={!readIds.has(a.id)} onOpen={onOpen} onMore={onMore} onBookmark={onBookmark} />
-            ))}
-          </div>
-          {feed.length > limit && (
-            <div className="flex justify-center pt-5">
-              <button onClick={() => setLimit((l) => l + 20)} className="m-card m-ink m-shadow rounded-full px-6 py-2.5 text-[13px] font-semibold">المزيد</button>
-            </div>
           )}
         </div>
       )}
+      <AnimatePresence>
+        {listOpen && (
+          <NewsListPage title={sectionTitle} articles={list} readIds={readIds} onOpen={onOpen} onMore={onMore} onBookmark={onBookmark} onBack={() => setListOpen(false)} />
+        )}
+      </AnimatePresence>
     </PullToRefresh>
   );
 }
