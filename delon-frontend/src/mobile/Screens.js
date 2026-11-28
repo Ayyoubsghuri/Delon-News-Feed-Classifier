@@ -62,7 +62,7 @@ export function NewsListPage({ title, articles, readIds, onOpen, onMore, onBookm
   return (
     <motion.div className="m-app fixed inset-0 z-[35] overflow-y-auto" initial={{ x: "100%" }} animate={{ x: 0 }} exit={{ x: "100%" }}
       transition={{ type: "spring", stiffness: 380, damping: 40 }}>
-      <div className="sticky top-0 z-10 pt-[env(safe-area-inset-top)] backdrop-blur-md" style={{ background: "color-mix(in srgb, var(--m-paper) 85%, transparent)" }}>
+      <div className="sticky top-0 z-10 pt-[env(safe-area-inset-top)]" style={{ background: "var(--m-paper)" }}>
         <div className="flex items-center px-4 py-3" dir="rtl">
           <RoundBtn onClick={onBack}><ArrowRight size={19} /></RoundBtn>
           <h1 className="m-ink flex-1 text-center text-[18px] font-bold">{title}</h1>

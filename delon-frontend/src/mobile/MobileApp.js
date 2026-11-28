@@ -8,6 +8,7 @@ import "../css/murekkep.css";
 
 import { HomeScreen, RehamnaScreen, SavedScreen, StatsScreen, ProfileScreen } from "./Screens";
 import { readMinutes, Sheet, SheetAction, shareArticle } from "./ui";
+import { applyThemeClass } from "../lib/format";
 import ArticleScreen from "./ArticleScreen";
 import { syncAll, loadArticles, rememberDeleted } from "./engine/feeds";
 import { putArticles, deleteArticle, kvGet } from "./engine/store";
@@ -57,7 +58,7 @@ export default function MobileApp() {
 
   useEffect(() => {
     const mq = window.matchMedia("(prefers-color-scheme: dark)");
-    const apply = () => document.documentElement.classList.toggle("dark", theme === "dark" || (theme === "system" && mq.matches));
+    const apply = () => applyThemeClass(theme === "dark" || (theme === "system" && mq.matches));
     apply();
     mq.addEventListener("change", apply);
     return () => mq.removeEventListener("change", apply);

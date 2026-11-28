@@ -10,7 +10,7 @@ import ArticleView from "./components/reader/ArticleView";
 import { Modal, AddFeedDialog, NewspaperDialog, SettingsDialog } from "./components/reader/Dialogs";
 import Analytics from "./components/reader/Analytics";
 import { apiUrl, fetchJSON, needsServerSetup } from "./lib/api";
-import { isToday, parseDate, stripHtml } from "./lib/format";
+import { isToday, parseDate, stripHtml, applyThemeClass } from "./lib/format";
 
 const DAYS = 7; // how much history the reader keeps in view
 const SYNC_EVERY_MS = 60 * 60 * 1000;
@@ -85,7 +85,7 @@ export default function App() {
     const mq = window.matchMedia("(prefers-color-scheme: dark)");
     const apply = () => {
       const dark = theme === "dark" || (theme === "system" && mq.matches);
-      document.documentElement.classList.toggle("dark", dark);
+      applyThemeClass(dark);
     };
     apply();
     mq.addEventListener("change", apply);

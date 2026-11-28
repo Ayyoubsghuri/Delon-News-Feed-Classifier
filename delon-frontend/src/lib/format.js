@@ -90,3 +90,13 @@ export function faviconFor(source, link) {
   const host = (source && source.includes(".") ? source : hostOf(link)) || "";
   return host ? `https://www.google.com/s2/favicons?domain=${host}&sz=64` : null;
 }
+
+// Switch light/dark instantly: disable transitions for two frames so hundreds of
+// elements don't all animate their colours at once.
+export function applyThemeClass(dark) {
+  const root = document.documentElement;
+  if (root.classList.contains("dark") === dark) return;
+  root.classList.add("theme-switching");
+  root.classList.toggle("dark", dark);
+  requestAnimationFrame(() => requestAnimationFrame(() => root.classList.remove("theme-switching")));
+}

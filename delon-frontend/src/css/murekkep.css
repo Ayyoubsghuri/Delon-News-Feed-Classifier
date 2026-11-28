@@ -42,8 +42,24 @@
 .m-app {
   color: var(--m-ink);
   font-family: "MPlex", "SFPro", system-ui, sans-serif;
+  background: var(--m-paper);
+  isolation: isolate;
+}
+/* Gradient on its own fixed, GPU-composited layer (cheap to scroll and to re-theme;
+   `background-attachment: fixed` forces full repaints on Android). */
+.m-app::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
   background: linear-gradient(180deg, var(--m-paper) 0%, var(--m-paper) 30%, var(--m-mint) 100%);
-  background-attachment: fixed;
+  transform: translateZ(0);
+}
+
+/* While the theme changes, skip every colour transition so the switch is instant. */
+.theme-switching *, .theme-switching *::before, .theme-switching *::after {
+  transition: none !important;
 }
 .m-display, .m-serif, .m-sans { font-family: "MPlex", "SFPro", system-ui, sans-serif; }
 .m-label { font-family: "MPlex", "SFPro", sans-serif; font-size: 11.5px; font-weight: 500; letter-spacing: 0.06em; text-transform: uppercase; color: var(--m-muted); }
@@ -64,8 +80,8 @@
 .m-text-paper { color: var(--m-card); }
 .m-line { border-color: var(--m-line); }
 .m-divide > * + * { border-top: 1px solid var(--m-line); }
-.m-shadow { box-shadow: 0 1px 2px rgba(17, 17, 17, 0.04), 0 10px 30px -16px rgba(17, 17, 17, 0.28); }
-.dark .m-shadow { box-shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 10px 30px -16px rgba(0, 0, 0, 0.8); }
+.m-shadow { box-shadow: 0 1px 2px rgba(17, 17, 17, 0.05), 0 6px 14px -10px rgba(17, 17, 17, 0.22); }
+.dark .m-shadow { box-shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 6px 14px -10px rgba(0, 0, 0, 0.7); }
 
 .m-app ::-webkit-scrollbar { display: none; }
 .m-select { -webkit-user-select: text; user-select: text; }

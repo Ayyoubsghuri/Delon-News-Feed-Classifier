@@ -354,7 +354,7 @@ export function arCount(n, [one, two, few, many]) {
 /** Screen header: small date + big bold title, round icon buttons. */
 export function Header({ title, sub, right, left }) {
   return (
-    <div className="sticky top-0 z-20 pt-[env(safe-area-inset-top)] backdrop-blur-md" style={{ background: "color-mix(in srgb, var(--m-paper) 88%, transparent)" }}>
+    <div className="sticky top-0 z-20 pt-[env(safe-area-inset-top)]" style={{ background: "var(--m-paper)" }}>
       <div className="flex items-center gap-2 px-5 pb-2 pt-3" dir="rtl">
         {left}
         <div className="min-w-0 flex-1">
