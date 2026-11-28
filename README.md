@@ -122,13 +122,12 @@ runs inside the phone:
 - **AI summaries / editorial**: optional — paste an OpenRouter key in Settings.
 - Manage sources (add a site, remove a site) and edit the Rehamna words in Settings.
 
-Its own mobile design, in the same **editorial reading-app style as the desktop** (cream paper,
-black ink, brick-red accent, DM Serif Display + Noto Naskh headlines): "D Delon" header, black
-category pills, a featured photo card, stories grouped by Today / Yesterday with red category
-labels and reading time, a full-bleed article photo with floating buttons, a thin reading
-progress bar, an enlarged red first word and pull-quote, a floating **Aa · ✨ · bookmark · share**
-toolbar, **Saved** with All / Unread / Read, a Rehamna page, and a **Profile** with reading stats
-(read this month, reading time, streak) and settings. Preview it in a browser with `http://localhost:3000/?mobile=1`.
+Its own mobile design — a clean **news-hub style** shared with the desktop: near-white background
+with a soft green tint, white rounded cards, black pills and **IBM Plex Sans Arabic**. Story cards
+show the source logo with a verified tick, the time, a bold headline, a large rounded photo and
+bookmark/share buttons; a "continue reading" photo carousel; a floating pill bottom bar; articles
+open on a full-bleed photo with a white sheet, a "source | category | reading time" line, and text
+that fades in as you read; Saved (All / Unread / Read), Rehamna, and Profile with reading stats. Preview it in a browser with `http://localhost:3000/?mobile=1`.
 
 <p align="center">
   <img src="screenshots/mobile-home.png" width="24%" alt="Home" />

@@ -1,7 +1,7 @@
 import React from "react";
 import { motion } from "framer-motion";
 import { Search, PanelLeft, CheckCheck, ChevronLeft, FileDown } from "lucide-react";
-import { timeAgo, stripHtml } from "../../lib/format";
+import { timeAgo, stripHtml, firstImage } from "../../lib/format";
 
 export default function ArticleList({
   title, articles, selectedId, onSelect, readIds, query, setQuery, onMarkAllRead,
@@ -18,7 +18,7 @@ export default function ArticleList({
           )}
           <button className="tb-btn" onClick={onMarkAllRead} title="Mark all as read"><CheckCheck size={17} /></button>
           {isRehamna && (
-            <button className="tb-btn !w-auto px-2 text-[12px] font-medium text-[#a93a2c] dark:text-[#d8644f]"
+            <button className="tb-btn !w-auto px-2 text-[12px] font-medium text-[var(--m-muted)]"
               onClick={onNewspaper} title="Generate front-page PDF">
               <FileDown size={15} className="mr-1" /> PDF
             </button>
@@ -81,20 +81,25 @@ export default function ArticleList({
                       transition={{ type: "spring", stiffness: 520, damping: 42 }}
                     />
                   )}
-                  {a.category && (
-                    <div className="relative mb-0.5 text-[11px] font-bold text-[#a93a2c] dark:text-[#d8644f]" dir="auto">{a.category}</div>
-                  )}
-                  <h3
-                    dir="auto"
-                    className={`m-serif relative text-[15px] transition-colors duration-300 leading-[1.6] line-clamp-3 ${unread ? "font-bold m-ink" : "font-medium m-muted"}`}
-                  >
-                    {stripHtml(a.title)}
-                  </h3>
+                  <div className="relative flex gap-3" dir="rtl">
+                    <div className="min-w-0 flex-1">
+                      {a.category && (
+                        <div className="mb-0.5 text-[11px] font-semibold text-[var(--m-muted)]">{a.category}</div>
+                      )}
+                      <h3 className={`text-[14.5px] transition-colors duration-300 leading-[1.55] line-clamp-3 ${unread ? "font-bold m-ink" : "font-medium m-muted"}`}>
+                        {stripHtml(a.title)}
+                      </h3>
+                    </div>
+                    {firstImage(a) && (
+                      <img src={firstImage(a)} alt="" loading="lazy" onError={(e) => (e.target.style.display = "none")}
+                        className="h-[60px] w-[60px] shrink-0 rounded-[14px] object-cover bg-[var(--m-chip)]" />
+                    )}
+                  </div>
                   <div className="relative mt-2 flex items-center gap-2 text-[11px] text-zinc-500">
                     <motion.span
                       animate={{ scale: unread ? 1 : 0.75 }}
                       transition={{ type: "spring", stiffness: 500, damping: 20 }}
-                      className={`h-[7px] w-[7px] shrink-0 rounded-full border transition-colors duration-300 ${unread ? "border-[#a93a2c] bg-[#a93a2c]" : "border-zinc-300 dark:border-zinc-600"}`}
+                      className={`h-[7px] w-[7px] shrink-0 rounded-full border transition-colors duration-300 ${unread ? "border-[#34a368] bg-[#34a368]" : "border-zinc-300 dark:border-zinc-600"}`}
                     />
                     <span className="truncate">{a.source || a.author}</span>
                     <span className="ml-auto shrink-0 tabular-nums">{timeAgo(a.pubDate || a.time || a.timestamp)}</span>

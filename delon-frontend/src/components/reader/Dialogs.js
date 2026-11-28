@@ -28,7 +28,7 @@ export function Modal({ title, onClose, children, wide }) {
   );
 }
 
-const field = "w-full rounded-md border border-[var(--m-line)] bg-[var(--m-card)] px-3 py-2 text-sm m-ink outline-none focus:ring-2 focus:ring-[#a93a2c]/40";
+const field = "w-full rounded-md border border-[var(--m-line)] bg-[var(--m-card)] px-3 py-2 text-sm m-ink outline-none focus:ring-2 focus:ring-black/20";
 const primary = "inline-flex items-center justify-center gap-2 rounded-md bg-[#1c1917] px-4 py-2 text-sm font-medium text-[#f3eee5] hover:bg-black dark:bg-[#f1ece4] dark:text-[#1c1917] disabled:opacity-50";
 const secondary = "inline-flex items-center justify-center gap-2 rounded-md bg-black/[0.06] dark:bg-white/10 px-4 py-2 text-sm font-medium m-ink hover:bg-black/10";
 
@@ -122,7 +122,7 @@ export function NewspaperDialog({ onClose, count }) {
 
         <label className="flex items-center justify-between text-sm m-ink">
           <span>AI-written editorial <span className="block text-xs text-zinc-400">Uses OPENROUTER_API_KEY when configured</span></span>
-          <input type="checkbox" checked={ai} onChange={(e) => setAi(e.target.checked)} className="h-4 w-4 accent-[#a93a2c]" />
+          <input type="checkbox" checked={ai} onChange={(e) => setAi(e.target.checked)} className="h-4 w-4 accent-[#111]" />
         </label>
 
         <div className="flex flex-col-reverse sm:flex-row justify-end gap-2 pt-1">

@@ -132,7 +132,7 @@ export default function ArticleView({
             {article.category && (
               <span className="inline-block rounded-full bg-[var(--m-chip)] px-3 py-1 text-[11px] font-bold m-ink">{article.category}</span>
             )}
-            <h1 className="m-serif m-ink mt-3 text-[30px] font-bold leading-[1.5]">{stripHtml(article.title)}</h1>
+            <h1 className="m-ink mt-3 text-[27px] font-bold leading-[1.5]">{stripHtml(article.title)}</h1>
             <div className="mt-3 flex items-center gap-2.5">
               <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[var(--m-red-soft)] text-[11px] font-bold text-[var(--m-red)]" dir="ltr">
                 {(article.source || "?").replace(/^www\./, "").slice(0, 2).toUpperCase()}
@@ -175,7 +175,7 @@ export default function ArticleView({
             </motion.div>
           )}
 
-          <div className="reader-body m-serif mt-6 space-y-5 text-[18px] leading-[2] m-ink">
+          <div className="reader-body m-sans mt-6 space-y-5 text-[17px] leading-[1.95] m-ink">
             {body.map((p, i) => (
               <motion.p
                 key={i}
@@ -191,7 +191,7 @@ export default function ArticleView({
 
           <button
             onClick={() => openExternal(article.link)}
-            className="mt-10 inline-flex items-center gap-1 text-sm text-[#a93a2c] hover:underline dark:text-[#d8644f]"
+            className="mt-10 inline-flex items-center gap-1 text-sm text-[var(--m-ink)] underline-offset-4 hover:underline"
             dir="ltr"
           >
             Read on {article.source || "source"} <ExternalLink size={13} />

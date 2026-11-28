@@ -1,11 +1,11 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion, useMotionValue, useTransform, animate } from "framer-motion";
 import {
-  RefreshCw, Newspaper, Search, X, Loader2, Plus, Trash2, Check, Settings, Bookmark, SlidersHorizontal,
-  Rss, Type, Sparkles, Palette, Clock, Database, ChevronLeft, BarChart3, Crown,
+  RefreshCw, Newspaper, Search, X, Loader2, Plus, Trash2, Check, Settings,
+  Rss, Type, Sparkles, Palette, Clock, Database, ChevronLeft, BarChart3, BadgeCheck,
 } from "lucide-react";
-import { Pills, Segmented, SectionLabel, FeaturedCard, StoryRow, Sheet, Empty, TitleBar, IconBtn } from "./ui";
-import { timeAgo } from "../lib/format";
+import { Pills, Segmented, SectionHead, NewsCard, CarouselCard, StoryRow, Sheet, Empty, Header, RoundBtn } from "./ui";
+import { timeAgo, firstImage } from "../lib/format";
 import { CATEGORIES } from "./engine/classify";
 import { buildNewspaper, collect, savePdf } from "./engine/newspaper";
 import { editorial as aiEditorial, aiConfig } from "./engine/ai";
@@ -54,10 +54,13 @@ function PullToRefresh({ onRefresh, children, scrollRef }) {
 }
 
 // ---------------------------------------------------------------- home
-export function HomeScreen({ articles, readIds, onOpen, syncing, progress, last, onSync, scrollRef, goSaved }) {
+const AR_DATE = new Intl.DateTimeFormat("ar-MA", { weekday: "long", day: "numeric", month: "long" });
+
+export function HomeScreen({ articles, readIds, onOpen, onMore, onBookmark, syncing, progress, last, onSync, scrollRef }) {
   const [section, setSection] = useState("all");
   const [q, setQ] = useState("");
   const [searching, setSearching] = useState(false);
+  const [limit, setLimit] = useState(20);
 
   const list = useMemo(() => {
     let l = articles;
@@ -68,60 +71,63 @@ export function HomeScreen({ articles, readIds, onOpen, syncing, progress, last,
     }
     return l;
   }, [articles, section, q]);
-  const featured = list.find((a) => a.image_url && a.image_url !== "No Image") || list[0];
-  const rest = list.filter((a) => a !== featured);
-  const today = rest.filter((a) => pub(a) >= dayStart(0));
-  const yesterday = rest.filter((a) => pub(a) >= dayStart(1) && pub(a) < dayStart(0));
-  const earlier = rest.filter((a) => pub(a) < dayStart(1) || isNaN(pub(a)));
-
-  const group = (label, items) =>
-    items.length > 0 && (
-      <div key={label}>
-        <SectionLabel>{label}</SectionLabel>
-        <div className="m-divide">
-          {items.map((a, i) => <StoryRow key={a.id} article={a} index={i} unread={!readIds.has(a.id)} onOpen={onOpen} />)}
-        </div>
-      </div>
-    );
+  const withPhoto = (a) => !!firstImage(a);
+  const carousel = list.filter((a) => withPhoto(a) && !readIds.has(a.id)).slice(0, 6);
+  const feed = list.filter((a) => !carousel.includes(a));
 
   return (
     <PullToRefresh onRefresh={onSync} scrollRef={scrollRef}>
-      <TitleBar logo
+      <Header sub={AR_DATE.format(new Date())} title="Delon"
         right={
           <>
-            <IconBtn onClick={() => setSearching((s) => !s)}>{searching ? <X size={19} /> : <Search size={19} />}</IconBtn>
-            <IconBtn onClick={goSaved}><Bookmark size={19} /></IconBtn>
+            <RoundBtn onClick={() => setSearching((s) => !s)}>{searching ? <X size={19} /> : <Search size={19} />}</RoundBtn>
+            <RoundBtn onClick={onSync}><RefreshCw size={18} className={syncing ? "animate-spin" : ""} /></RoundBtn>
           </>
-        }
-      />
-      {syncing && <div className="mx-5 h-[2px] overflow-hidden rounded bg-[var(--m-line)]"><motion.div className="m-bg-red h-full" animate={{ width: `${Math.max(4, progress * 100)}%` }} /></div>}
+        } />
+      {syncing && (
+        <div className="mx-5 mb-1 h-[3px] overflow-hidden rounded-full bg-[var(--m-line)]">
+          <motion.div className="m-bg-ink h-full rounded-full" animate={{ width: `${Math.max(4, progress * 100)}%` }} />
+        </div>
+      )}
       <AnimatePresence>
         {searching && (
           <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} className="overflow-hidden px-5">
             <input autoFocus value={q} onChange={(e) => setQ(e.target.value)} dir="auto" placeholder="ابحث في الأخبار…"
-              className="m-card m-ink m-line mt-2 w-full rounded-full border px-4 py-2.5 text-[14.5px] outline-none" />
+              className="m-card m-ink m-shadow mb-2 mt-1 w-full rounded-full px-5 py-3 text-[14.5px] outline-none" />
           </motion.div>
         )}
       </AnimatePresence>
 
-      <div className="px-5 pt-3">
-        <Pills id="sec" value={section} onChange={setSection} options={[["all", "الكل"], ...CATEGORIES.map((c) => [c, c])]} />
-      </div>
-      <div className="flex items-center justify-end px-5 pt-2">
-        <button onClick={onSync} className="m-muted flex items-center gap-1 text-[11px]" dir="ltr">
-          <RefreshCw size={11} className={syncing ? "m-red animate-spin" : ""} />
-          {syncing ? `${Math.round(progress * 100)}%` : last ? `Updated ${timeAgo(last)}` : "Update"}
-        </button>
+      <div className="px-5 pt-2">
+        <Pills id="sec" value={section} onChange={setSection} options={[["all", "كل الأخبار"], ...CATEGORIES.map((c) => [c, c])]} />
       </div>
 
       {list.length === 0 ? (
-        <Empty icon="📰" title={syncing ? "جاري جلب الأخبار…" : "لا توجد أخبار بعد"} text={syncing ? "Reading all your sources…" : "اسحب للأسفل لتحديث الأخبار"} />
+        <Empty icon="📰" title={syncing ? "جاري جلب الأخبار…" : "لا توجد أخبار بعد"} text={syncing ? "يتم قراءة كل المصادر…" : "اسحب للأسفل لتحديث الأخبار"} />
       ) : (
-        <div className="pb-28">
-          {featured && <div className="px-5 pt-2"><FeaturedCard article={featured} onOpen={onOpen} /></div>}
-          {group("اليوم", today)}
-          {group("أمس", yesterday)}
-          {group("في وقت سابق", earlier)}
+        <div className="pb-32">
+          {carousel.length > 0 && (
+            <>
+              <div className="flex items-center justify-between px-5 pb-3 pt-6" dir="rtl">
+                <div className="m-label">تابع القراءة</div>
+                <div className="m-muted text-[11.5px]" dir="ltr">{last ? `Updated ${timeAgo(last)}` : ""}</div>
+              </div>
+              <div className="flex gap-4 overflow-x-auto px-5" dir="rtl">
+                {carousel.map((a) => <CarouselCard key={a.id} article={a} onOpen={onOpen} />)}
+              </div>
+            </>
+          )}
+          <SectionHead title="آخر الأخبار" action={feed.length > limit ? "عرض الكل" : null} onAction={() => setLimit(9999)} />
+          <div className="space-y-4 px-4">
+            {feed.slice(0, limit).map((a, i) => (
+              <NewsCard key={a.id} article={a} index={i} unread={!readIds.has(a.id)} onOpen={onOpen} onMore={onMore} onBookmark={onBookmark} />
+            ))}
+          </div>
+          {feed.length > limit && (
+            <div className="flex justify-center pt-5">
+              <button onClick={() => setLimit((l) => l + 20)} className="m-card m-ink m-shadow rounded-full px-6 py-2.5 text-[13px] font-semibold">المزيد</button>
+            </div>
+          )}
         </div>
       )}
     </PullToRefresh>
@@ -129,7 +135,7 @@ export function HomeScreen({ articles, readIds, onOpen, syncing, progress, last,
 }
 
 // ---------------------------------------------------------------- rehamna
-export function RehamnaScreen({ articles, readIds, onOpen, notify }) {
+export function RehamnaScreen({ articles, readIds, onOpen, onMore, onBookmark, notify }) {
   const [sheet, setSheet] = useState(false);
   const [period, setPeriod] = useState("recent");
   const reh = articles.filter((a) => a.rehamna);
@@ -140,21 +146,21 @@ export function RehamnaScreen({ articles, readIds, onOpen, notify }) {
 
   return (
     <div className="pb-28">
-      <TitleBar title="الرحامنة" />
-      <div className="px-5 pt-1">
-        <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} className="m-dark-bg relative overflow-hidden rounded-2xl p-5 text-[#f3eee5]" dir="rtl">
-          <div className="m-label text-[#d8644f]" style={{ letterSpacing: "0.04em" }}>جريدة الرحامنة اليومية</div>
-          <div className="m-serif mt-1 text-[24px] font-bold">أخبار الرحامنة</div>
+      <Header sub="جريدة الرحامنة اليومية" title="الرحامنة" />
+      <div className="px-5 pt-2">
+        <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} className="relative overflow-hidden rounded-[26px] bg-[#111] p-5 text-white" dir="rtl">
+          <div className="text-[12px] text-white/60">إقليم الرحامنة · ابن جرير</div>
+          <div className="mt-1 text-[22px] font-bold">أخبار الرحامنة</div>
           <div className="mt-4 grid grid-cols-3 gap-2">
             {[[todayList.length, "اليوم"], [yesterdayList.length, "أمس"], [weekList.length, "هذا الأسبوع"]].map(([n, l]) => (
               <div key={l} className="rounded-xl bg-white/[0.06] py-2.5 text-center">
-                <div className="m-display text-[26px] leading-none">{n}</div>
+                <div className="text-[26px] font-bold leading-none">{n}</div>
                 <div className="mt-1 text-[11px] text-white/60">{l}</div>
               </div>
             ))}
           </div>
           <motion.button whileTap={{ scale: 0.97 }} onClick={() => setSheet(true)}
-            className="m-bg-red mt-4 flex w-full items-center justify-center gap-2 rounded-full py-3 text-[14.5px] font-bold text-white">
+            className="mt-4 flex w-full items-center justify-center gap-2 rounded-full bg-white py-3 text-[14.5px] font-bold text-[#111]">
             <Newspaper size={17} /> إنشاء الصفحة الأولى PDF
           </motion.button>
         </motion.div>
@@ -163,12 +169,12 @@ export function RehamnaScreen({ articles, readIds, onOpen, notify }) {
         <Pills id="reh" value={period} onChange={setPeriod}
           options={[["recent", "اليوم وأمس"], ["today", "اليوم"], ["yesterday", "أمس"], ["week", "الأسبوع"], ["all", "الكل"]]} />
       </div>
-      <div className="m-divide pt-2">
+      <div className="space-y-4 px-4 pt-4 pb-32">
         {shown.length === 0 ? (
           <Empty icon="🗞️" title={reh.length ? "لا توجد أخبار في هذه الفترة" : "لا توجد أخبار عن الرحامنة بعد"}
             text={reh.length ? "اختر الأسبوع أو الكل لرؤية أخبار أقدم." : "حدّث الأخبار من الصفحة الرئيسية."} />
         ) : (
-          shown.map((a, i) => <StoryRow key={a.id} article={a} index={i} unread={!readIds.has(a.id)} onOpen={onOpen} />)
+          shown.map((a, i) => <NewsCard key={a.id} article={a} index={i} unread={!readIds.has(a.id)} onOpen={onOpen} onMore={onMore} onBookmark={onBookmark} />)
         )}
       </div>
       <AnimatePresence>{sheet && <NewspaperSheet articles={articles} onClose={() => setSheet(false)} notify={notify} />}</AnimatePresence>
@@ -213,12 +219,12 @@ function NewspaperSheet({ articles, onClose, notify }) {
     <Sheet title="الصفحة الأولى" onClose={busy ? () => {} : onClose}>
       <p className="m-muted mb-4 text-[13.5px] leading-relaxed" dir="rtl">جريدة PDF بالصور تُنشأ على هاتفك من كل أخبار الرحامنة.</p>
       <Segmented id="np" value={days} onChange={setDays} options={[[1, "اليوم"], [2, "اليوم وأمس"], [7, "الأسبوع"], [30, "الشهر"]]} />
-      <label className="m-card m-line mt-4 flex items-center justify-between rounded-2xl border px-4 py-3" dir="rtl">
+      <label className="m-chip-bg mt-4 flex items-center justify-between rounded-2xl px-4 py-3" dir="rtl">
         <span className="m-ink text-[14px] font-semibold">
           افتتاحية بالذكاء الاصطناعي
           <span className="m-muted block text-[11.5px] font-normal">{hasKey ? "تُكتب من كل الأخبار" : "أضف مفتاح OpenRouter في الملف الشخصي"}</span>
         </span>
-        <input type="checkbox" checked={useAi && hasKey} disabled={!hasKey} onChange={(e) => setUseAi(e.target.checked)} className="h-5 w-5 accent-[#a93a2c]" />
+        <input type="checkbox" checked={useAi && hasKey} disabled={!hasKey} onChange={(e) => setUseAi(e.target.checked)} className="h-5 w-5 accent-[#111]" />
       </label>
       {busy ? (
         <div className="mt-6">
@@ -227,7 +233,7 @@ function NewspaperSheet({ articles, onClose, notify }) {
         </div>
       ) : (
         <motion.button whileTap={{ scale: 0.97 }} onClick={generate}
-          className="m-bg-ink m-text-paper mt-6 flex w-full items-center justify-center gap-2 rounded-full py-3.5 text-[15px] font-bold">
+          className="m-bg-ink text-white dark:text-[#111] mt-6 flex w-full items-center justify-center gap-2 rounded-full py-3.5 text-[15px] font-bold">
           <Newspaper size={18} /> إنشاء الجريدة
         </motion.button>
       )}
@@ -242,18 +248,17 @@ export function SavedScreen({ articles, readIds, onOpen, onBookmark }) {
     .filter((a) => a.bookmarked)
     .filter((a) => (filter === "unread" ? !readIds.has(a.id) : filter === "read" ? readIds.has(a.id) : true));
   const week = saved.filter((a) => pub(a) >= dayStart(6));
-  const month = saved.filter((a) => pub(a) < dayStart(6) && pub(a) >= dayStart(30));
-  const older = saved.filter((a) => !(pub(a) >= dayStart(30)));
+  const older = saved.filter((a) => !(pub(a) >= dayStart(6)));
   const group = (label, items) =>
     items.length > 0 && (
       <div key={label}>
-        <SectionLabel>{label}</SectionLabel>
-        <div className="m-divide">{items.map((a, i) => <StoryRow key={a.id} article={a} index={i} thumbFirst saved onBookmark={onBookmark} onOpen={onOpen} />)}</div>
+        <div className="m-label px-5 pb-1 pt-6">{label}</div>
+        {items.map((a, i) => <StoryRow key={a.id} article={a} index={i} saved onBookmark={onBookmark} onOpen={onOpen} />)}
       </div>
     );
   return (
-    <div className="pb-28">
-      <TitleBar title="المحفوظات" right={<IconBtn><SlidersHorizontal size={18} /></IconBtn>} />
+    <div className="pb-32">
+      <Header sub={`${articles.filter((a) => a.bookmarked).length} خبر محفوظ`} title="المحفوظات" />
       <div className="px-5 pt-1">
         <Segmented id="saved" value={filter} onChange={setFilter} options={[["all", "الكل"], ["unread", "غير مقروء"], ["read", "مقروء"]]} />
       </div>
@@ -262,7 +267,6 @@ export function SavedScreen({ articles, readIds, onOpen, onBookmark }) {
       ) : (
         <>
           {group("هذا الأسبوع", week)}
-          {group("هذا الشهر", month)}
           {group("أقدم", older)}
         </>
       )}
@@ -279,7 +283,7 @@ export function StatsScreen({ articles }) {
   const loader = async (d) => overview(articles, d, feedsCount, await feedHealthSummary());
   return (
     <div className="pb-28">
-      <TitleBar title="الإحصائيات" />
+      <Header sub="Delon" title="الإحصائيات" />
       <div className="m-stats">
         <Analytics compact loader={loader} onCheckFeeds={checkAllFeeds} key={`${articles.length}-${feedsCount}`} />
       </div>
@@ -288,13 +292,13 @@ export function StatsScreen({ articles }) {
 }
 
 // ---------------------------------------------------------------- profile / settings
-const field = "m-card m-ink m-line w-full rounded-xl border px-3 py-2.5 text-[14px] outline-none focus:border-[var(--m-red)]";
+const field = "m-chip-bg m-ink w-full rounded-2xl px-4 py-3 text-[14px] outline-none";
 
 function SettingRow({ icon, label, value, onClick, danger }) {
   return (
     <motion.button whileTap={{ scale: 0.99 }} onClick={onClick} dir="rtl"
-      className={`flex w-full items-center gap-3 px-4 py-3.5 text-right text-[14.5px] ${danger ? "m-red" : "m-ink"}`}>
-      <span className={danger ? "m-red" : "m-muted"}>{icon}</span>
+      className={`flex w-full items-center gap-3 px-4 py-3.5 text-right text-[14.5px] ${danger ? "text-red-600" : "m-ink"}`}>
+      <span className={danger ? "text-red-600" : "m-muted"}>{icon}</span>
       <span className="flex-1">{label}</span>
       {value !== undefined && <span className="m-muted text-[13px]">{value}</span>}
       {!danger && <ChevronLeft size={16} className="m-muted" />}
@@ -344,38 +348,38 @@ export function ProfileScreen({ articles, theme, setTheme, notify, onDataChanged
 
   return (
     <div className="pb-28">
-      <TitleBar title="الملف الشخصي" right={<IconBtn onClick={() => setSheet("theme")}><Settings size={18} /></IconBtn>} />
+      <Header title="الملف الشخصي" right={<RoundBtn onClick={() => setSheet("theme")}><Settings size={18} /></RoundBtn>} />
       <div className="flex items-center gap-3 px-5 pt-2" dir="rtl">
-        <span className="m-display m-bg-red-soft m-red flex h-14 w-14 items-center justify-center rounded-full text-[22px]">D</span>
+        <span className="flex h-14 w-14 items-center justify-center rounded-full bg-[#111] text-[22px] font-bold text-white">D</span>
         <div>
-          <div className="m-serif m-ink text-[17px] font-bold">قارئ Delon</div>
-          <span className="m-label mt-1 inline-flex items-center gap-1 rounded-full bg-[#f4e3b6] px-2 py-0.5 text-[#7a5a12]" style={{ fontSize: 9.5, letterSpacing: "0.04em" }}>
-            <Crown size={10} /> يعمل بدون خادم
+          <div className="m-ink flex items-center gap-1 text-[17px] font-bold">قارئ Delon <BadgeCheck size={16} className="fill-[#1d9bf0] text-white" /></div>
+          <span className="mt-1 inline-flex items-center gap-1 rounded-full bg-[var(--m-green-soft)] px-2.5 py-0.5 text-[11px] font-semibold text-[var(--m-green)]">
+            يعمل بدون خادم
           </span>
         </div>
       </div>
 
       <div className="grid grid-cols-3 gap-2.5 px-5 pt-5" dir="rtl">
         {[[stats.count, "مقروء هذا الشهر"], [stats.time, "مدة القراءة"], [`${stats.streak} أيام`, "سلسلة القراءة", true]].map(([v, l, red]) => (
-          <div key={l} className="m-card m-line rounded-xl border px-2 py-3 text-center">
-            <div className={`m-display text-[21px] leading-none ${red ? "m-red" : "m-ink"}`}>{v}</div>
+          <div key={l} className="m-card m-shadow rounded-[20px] px-2 py-3.5 text-center">
+            <div className={`text-[20px] font-bold leading-none ${red ? "text-[var(--m-green)]" : "m-ink"}`}>{v}</div>
             <div className="m-muted mt-1.5 text-[10.5px]">{l}</div>
           </div>
         ))}
       </div>
 
       <div className="px-5 pt-4">
-        <motion.button whileTap={{ scale: 0.98 }} onClick={openStats} className="m-dark-bg flex w-full items-center gap-3 rounded-2xl p-4 text-right text-[#f3eee5]" dir="rtl">
+        <motion.button whileTap={{ scale: 0.98 }} onClick={openStats} className="flex w-full items-center gap-3 rounded-[24px] bg-[#111] p-4 text-right text-white" dir="rtl">
           <div className="flex-1">
-            <div className="m-label text-[#d8644f]" style={{ letterSpacing: "0.04em" }}>{articles.length} خبر · {Object.keys(feeds).length} مصدر</div>
+            <div className="text-[12px] font-semibold text-[#7fd6a3]">{articles.length} خبر · {Object.keys(feeds).length} مصدر</div>
             <div className="mt-1 text-[13.5px] leading-relaxed text-white/85">الإحصائيات وصحة المصادر: تحقق من أن جميع الروابط تعمل.</div>
           </div>
           <BarChart3 size={22} className="text-white/60" />
         </motion.button>
       </div>
 
-      <div className="m-label m-muted px-5 pb-2 pt-6" dir="rtl" style={{ letterSpacing: "0.04em" }}>الإعدادات</div>
-      <div className="m-card m-line m-divide mx-5 overflow-hidden rounded-2xl border">
+      <div className="m-label px-5 pb-2 pt-6" dir="rtl">الإعدادات</div>
+      <div className="m-card m-shadow m-divide mx-5 overflow-hidden rounded-[24px]">
         <SettingRow icon={<Rss size={18} />} label="المصادر" value={Object.keys(feeds).length} onClick={() => setSheet("feeds")} />
         <SettingRow icon={<Type size={18} />} label="كلمات الرحامنة" onClick={() => setSheet("terms")} />
         <SettingRow icon={<Sparkles size={18} />} label="الذكاء الاصطناعي" value={ai.key ? "مفعل" : "غير مفعل"} onClick={() => setSheet("ai")} />
@@ -405,7 +409,7 @@ export function ProfileScreen({ articles, theme, setTheme, notify, onDataChanged
               if (r.ok) { setNewFeed(""); reload(); }
             }}>
               <input className={field} placeholder="example.ma" value={newFeed} onChange={(e) => setNewFeed(e.target.value)} inputMode="url" />
-              <button className="m-bg-ink m-text-paper flex shrink-0 items-center gap-1 rounded-xl px-4 text-[14px] font-bold" disabled={adding}>
+              <button className="m-bg-ink text-white dark:text-[#111] flex shrink-0 items-center gap-1 rounded-xl px-4 text-[14px] font-bold" disabled={adding}>
                 {adding ? <Loader2 size={15} className="animate-spin" /> : <Plus size={16} />} إضافة
               </button>
             </form>
@@ -427,7 +431,7 @@ export function ProfileScreen({ articles, theme, setTheme, notify, onDataChanged
           <Sheet title="كلمات الرحامنة" onClose={() => setSheet(null)}>
             <p className="m-muted mb-3 text-[13px]" dir="rtl">كلمة أو عبارة في كل سطر.</p>
             <textarea dir="auto" rows={12} className={field} value={terms} onChange={(e) => setTerms(e.target.value)} />
-            <button className="m-bg-ink m-text-paper mt-4 flex w-full items-center justify-center gap-2 rounded-full py-3.5 font-bold" onClick={async () => {
+            <button className="m-bg-ink text-white dark:text-[#111] mt-4 flex w-full items-center justify-center gap-2 rounded-full py-3.5 font-bold" onClick={async () => {
               await saveRehamnaTerms(terms.split("\n").map((s) => s.trim()).filter(Boolean));
               onDataChanged();
               setSheet(null);
@@ -440,7 +444,7 @@ export function ProfileScreen({ articles, theme, setTheme, notify, onDataChanged
             <p className="m-muted mb-3 text-[13px]" dir="rtl">احصل على مفتاح من openrouter.ai. يُحفظ على هذا الهاتف فقط ويُستخدم للملخصات وافتتاحية الجريدة.</p>
             <input className={field} placeholder="sk-or-…" value={ai.key} onChange={(e) => setAi({ ...ai, key: e.target.value })} />
             <input className={`${field} mt-2`} placeholder="openai/gpt-4o-mini" value={ai.model} onChange={(e) => setAi({ ...ai, model: e.target.value })} />
-            <button className="m-bg-ink m-text-paper mt-4 flex w-full items-center justify-center gap-2 rounded-full py-3.5 font-bold" onClick={async () => {
+            <button className="m-bg-ink text-white dark:text-[#111] mt-4 flex w-full items-center justify-center gap-2 rounded-full py-3.5 font-bold" onClick={async () => {
               await kvSet("ai.key", ai.key.trim());
               await kvSet("ai.model", ai.model.trim() || "openai/gpt-4o-mini");
               setSheet(null);

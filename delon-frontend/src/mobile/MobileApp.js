@@ -2,12 +2,12 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion, MotionConfig } from "framer-motion";
 import toast, { Toaster } from "react-hot-toast";
-import { Home, Newspaper, Bookmark, User } from "lucide-react";
+import { Home, Newspaper, Bookmark, User, Share, Link2, EyeOff } from "lucide-react";
 import "../css/index.css";
 import "../css/murekkep.css";
 
 import { HomeScreen, RehamnaScreen, SavedScreen, StatsScreen, ProfileScreen } from "./Screens";
-import { readMinutes } from "./ui";
+import { readMinutes, Sheet, SheetAction, shareArticle } from "./ui";
 import ArticleScreen from "./ArticleScreen";
 import { syncAll, loadArticles, rememberDeleted } from "./engine/feeds";
 import { putArticles, deleteArticle, kvGet } from "./engine/store";
@@ -21,7 +21,7 @@ const TABS = [
 const AUTO_SYNC_MIN = 30;
 
 const notify = (text) =>
-  toast(text, { position: "bottom-center", className: "!rounded-full !text-[13px] !font-semibold !bg-[#1c1917] !text-[#f3eee5]" });
+  toast(text, { position: "bottom-center", className: "!rounded-full !text-[13px] !font-semibold !bg-[#111] !text-white" });
 
 function useStored(key, initial) {
   const [v, setV] = useState(() => {
@@ -44,6 +44,7 @@ export default function MobileApp() {
   const [tab, setTab] = useState("home");
   const [articles, setArticles] = useState([]);
   const [open, setOpen] = useState(null);
+  const [moreFor, setMoreFor] = useState(null);
   const [syncing, setSyncing] = useState(false);
   const [progress, setProgress] = useState(0);
   const [last, setLast] = useState(null);
@@ -136,11 +137,12 @@ export default function MobileApp() {
     notify(updated.bookmarked ? "تم الحفظ في المحفوظات" : "أزيل من المحفوظات");
   };
 
-  const remove = async () => {
-    await deleteArticle(open.id);
-    await rememberDeleted(open);
-    setArticles((list) => list.filter((a) => a.id !== open.id));
-    setOpen(null);
+  const remove = async (target) => {
+    const t = target && target.id ? target : open;
+    await deleteArticle(t.id);
+    await rememberDeleted(t);
+    setArticles((list) => list.filter((a) => a.id !== t.id));
+    if (open && open.id === t.id) setOpen(null);
     notify("تم حذف الخبر");
   };
 
@@ -150,8 +152,8 @@ export default function MobileApp() {
   };
 
   const screens = {
-    home: <HomeScreen articles={articles} readIds={readIds} onOpen={openArticle} syncing={syncing} progress={progress} last={last} onSync={sync} scrollRef={scrollRef} goSaved={() => setTab("saved")} />,
-    rehamna: <RehamnaScreen articles={articles} readIds={readIds} onOpen={openArticle} notify={notify} />,
+    home: <HomeScreen articles={articles} readIds={readIds} onOpen={openArticle} syncing={syncing} progress={progress} last={last} onSync={sync} scrollRef={scrollRef} onMore={setMoreFor} onBookmark={toggleBookmark} />,
+    rehamna: <RehamnaScreen articles={articles} readIds={readIds} onOpen={openArticle} onMore={setMoreFor} onBookmark={toggleBookmark} notify={notify} />,
     saved: <SavedScreen articles={articles} readIds={readIds} onOpen={openArticle} onBookmark={toggleBookmark} />,
     stats: <StatsScreen articles={articles} />,
     settings: <ProfileScreen articles={articles} theme={theme} setTheme={setTheme} notify={notify} onDataChanged={reload} openStats={() => setTab("stats")} />,
@@ -168,16 +170,19 @@ export default function MobileApp() {
         </div>
 
         {/* bottom tab bar */}
-        <nav className="m-paper m-line absolute inset-x-0 bottom-0 z-30 border-t pb-[env(safe-area-inset-bottom)]">
-          <div className="grid h-[60px] grid-cols-4" dir="rtl">
+        <nav className="pointer-events-none absolute inset-x-0 bottom-[calc(env(safe-area-inset-bottom)+14px)] z-30 flex justify-center">
+          <div className="m-card m-shadow pointer-events-auto flex items-center gap-2 rounded-full p-2" dir="rtl">
             {TABS.map(([id, label, Icon]) => {
               const active = tab === id || (id === "settings" && tab === "stats");
               return (
-                <motion.button key={id} whileTap={{ scale: 0.88 }} onClick={() => switchTab(id)}
-                  className={`relative flex flex-col items-center justify-center gap-1 ${active ? "m-red" : "m-muted"}`}>
-                  <Icon size={20} strokeWidth={active ? 2.3 : 1.8} />
-                  <span className="text-[10.5px] font-semibold">{label}</span>
-                  {active && <motion.span layoutId="tab-dot" className="m-bg-red absolute bottom-1.5 h-1 w-1 rounded-full" />}
+                <motion.button key={id} whileTap={{ scale: 0.86 }} onClick={() => switchTab(id)} aria-label={label}
+                  className={`relative flex h-12 w-12 items-center justify-center rounded-full ${active ? "text-white dark:text-[#111]" : "m-ink m-chip-bg"}`}>
+                  {active && (
+                    <motion.span layoutId="nav-active" className="m-bg-ink absolute inset-0 rounded-full"
+                      style={{ boxShadow: "0 0 0 4px var(--m-green-soft), 0 6px 16px -4px var(--m-green)" }}
+                      transition={{ type: "spring", stiffness: 500, damping: 36 }} />
+                  )}
+                  <Icon size={20} strokeWidth={active ? 2.2 : 1.8} className="relative" />
                 </motion.button>
               );
             })}
@@ -185,11 +190,25 @@ export default function MobileApp() {
         </nav>
 
         <AnimatePresence>
-          {open && (
-            <ArticleScreen key={open.id} article={open} onBack={() => setOpen(null)} onToggleBookmark={() => toggleBookmark(open)} onDelete={remove} notify={notify} />
+          {moreFor && (
+            <Sheet onClose={() => setMoreFor(null)}>
+              <SheetAction icon={<Share size={19} />} label="مشاركة" onClick={() => { shareArticle(moreFor); setMoreFor(null); }} />
+              <SheetAction icon={<Link2 size={19} />} label="نسخ الرابط" onClick={() => {
+                if (navigator.clipboard) navigator.clipboard.writeText(moreFor.link).then(() => notify("تم نسخ الرابط"), () => {});
+                setMoreFor(null);
+              }} />
+              <SheetAction icon={<Bookmark size={19} />} label={moreFor.bookmarked ? "إزالة من المحفوظات" : "حفظ"} onClick={() => { toggleBookmark(moreFor); setMoreFor(null); }} />
+              <SheetAction icon={<EyeOff size={19} />} label="غير مهتم (حذف)" danger onClick={() => { remove(moreFor); setMoreFor(null); }} />
+            </Sheet>
           )}
         </AnimatePresence>
-        <Toaster containerStyle={{ bottom: "calc(env(safe-area-inset-bottom) + 76px)" }} />
+
+        <AnimatePresence>
+          {open && (
+            <ArticleScreen key={open.id} article={open} onBack={() => setOpen(null)} onToggleBookmark={() => toggleBookmark(open)} onDelete={() => remove(open)} notify={notify} />
+          )}
+        </AnimatePresence>
+        <Toaster containerStyle={{ bottom: "calc(env(safe-area-inset-bottom) + 92px)" }} />
       </div>
     </MotionConfig>
   );
