@@ -51,7 +51,7 @@ export default function MobileApp() {
   const [last, setLast] = useState(null);
   const [readList, setReadList] = useStored("delon.m.read", []);
   const [theme, setTheme] = useStored("delon.theme", "system");
-  const [layout, setLayout] = useStored("delon.layout", "normal"); // "normal" (default) | "cards"
+  const [layout, setLayout] = useStored("delon.layout2", "cards"); // "cards" (default) | "normal"
   const readIds = useMemo(() => new Set(readList), [readList]);
   const scrollRef = useRef(null);
   const syncingRef = useRef(false);

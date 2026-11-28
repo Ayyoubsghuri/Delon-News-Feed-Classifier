@@ -68,6 +68,7 @@ export default function App() {
   const [bookmarks, setBookmarks] = useStored("delon.bookmarks", {});
   const [theme, setTheme] = useStored("delon.theme", "system");
   const [showSidebar, setShowSidebar] = useStored("delon.sidebar", true);
+  const [layout, setLayout] = useStored("delon.layout2", "cards"); // cards by default
   const [mobileView, setMobileViewRaw] = useState("list"); // sidebar | list | article
   const [direction, setDirection] = useState(1);
   const ORDER = { sidebar: 0, list: 1, article: 2 };
@@ -239,6 +240,14 @@ export default function App() {
     });
   };
 
+  const bookmarkArticle = (a) =>
+    setBookmarks((prev) => {
+      const next = { ...prev };
+      if (next[a.id]) delete next[a.id];
+      else next[a.id] = a;
+      return next;
+    });
+
   const deleteSelected = async () => {
     if (!selected) return;
     const { id, title } = selected;
@@ -285,6 +294,9 @@ export default function App() {
       onBack={isMobile ? () => setMobileView("sidebar") : null}
       isRehamna={filter.type === "rehamna"}
       onNewspaper={() => setDialog("newspaper")}
+      layout={isMobile ? "normal" : layout}
+      setLayout={isMobile ? null : setLayout}
+      onBookmark={bookmarkArticle}
     />
   );
   const view = (
@@ -328,23 +340,23 @@ export default function App() {
           </AnimatePresence>
         </div>
       ) : (
-        <div className="flex h-full">
+        <div className="flex h-full gap-3 p-3">
           <AnimatePresence initial={false}>
             {showSidebar && (
               <motion.div
                 key="sidebar"
                 initial={{ width: 0, opacity: 0 }}
-                animate={{ width: 250, opacity: 1 }}
+                animate={{ width: 260, opacity: 1 }}
                 exit={{ width: 0, opacity: 0 }}
                 transition={{ type: "spring", stiffness: 400, damping: 40 }}
-                className="shrink-0 overflow-hidden border-r border-[var(--m-line)]"
+                className="shrink-0 overflow-hidden rounded-[28px] bg-[var(--m-card)] m-shadow"
               >
-                <div className="h-full w-[250px]">{sidebar}</div>
+                <div className="h-full w-[260px]">{sidebar}</div>
               </motion.div>
             )}
           </AnimatePresence>
-          <div className="w-[320px] lg:w-[340px] shrink-0">{list}</div>
-          <div className="min-w-0 flex-1">{view}</div>
+          <div className={`${layout === "cards" ? "w-[400px] xl:w-[440px]" : "w-[340px] lg:w-[360px]"} shrink-0 overflow-hidden`}>{list}</div>
+          <div className="min-w-0 flex-1 overflow-hidden rounded-[28px] bg-[var(--m-card)] m-shadow">{view}</div>
         </div>
       )}
 

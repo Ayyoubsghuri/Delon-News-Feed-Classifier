@@ -15,19 +15,19 @@ function Row({ active, icon, label, count, onClick, indent = 0, chevron, onChevr
       tabIndex={0}
       onClick={onClick}
       onKeyDown={(e) => (e.key === "Enter" ? onClick() : null)}
-      className={`group relative flex items-center gap-2 rounded-md px-2 py-[5px] text-[13px] cursor-default select-none transition-colors
-        ${active ? "" : "hover:bg-black/[0.04] dark:hover:bg-white/[0.06]"}`}
+      className={`group relative flex items-center gap-2 rounded-full px-3 py-2 text-[13.5px] cursor-pointer select-none transition-colors
+        ${active ? "" : "hover:bg-[var(--m-chip)]"}`}
       style={{ paddingLeft: 8 + indent * 16 }}
     >
       {active && (
         <motion.span
           layoutId="sidebar-active"
-          className="absolute inset-0 rounded-md bg-black/[0.09] dark:bg-white/[0.12]"
+          className="absolute inset-0 rounded-full bg-[var(--m-ink)]"
           transition={{ type: "spring", stiffness: 520, damping: 40 }}
         />
       )}
-      <motion.span whileTap={{ scale: 0.85 }} className="relative flex h-4 w-4 shrink-0 items-center justify-center">{icon}</motion.span>
-      <span className="relative flex-1 truncate text-left m-ink" dir={dir}>{label}</span>
+      <motion.span whileTap={{ scale: 0.85 }} className={`relative flex h-4 w-4 shrink-0 items-center justify-center ${active ? "[&_svg]:!text-white [&_svg]:!fill-transparent dark:[&_svg]:!text-[#111]" : ""}`}>{icon}</motion.span>
+      <span className={`relative flex-1 truncate text-left font-medium ${active ? "text-white dark:text-[#111]" : "m-ink"}`} dir={dir}>{label}</span>
       <AnimatePresence initial={false} mode="popLayout">
         {count > 0 && (
           <motion.span
@@ -36,7 +36,7 @@ function Row({ active, icon, label, count, onClick, indent = 0, chevron, onChevr
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: 6 }}
             transition={{ duration: 0.18 }}
-            className="relative text-[11px] tabular-nums text-zinc-500"
+            className={`relative text-[11px] tabular-nums ${active ? "text-white/70 dark:text-[#111]/70" : "text-zinc-500"}`}
           >
             {count}
           </motion.span>
@@ -85,7 +85,7 @@ export default function Sidebar({
   );
 
   return (
-    <aside className="flex h-full w-full flex-col bg-[var(--m-card)]">
+    <aside className="flex h-full w-full flex-col">
       {/* Toolbar (traffic-light row on macOS) */}
       <div className="flex h-14 shrink-0 items-center gap-1 px-3 pt-safe text-zinc-500">
         <div className="mr-auto flex items-center gap-2 pl-1">

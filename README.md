@@ -1,177 +1,142 @@
-# 📰 Delon — Arabic News Reader, Classifier & Rehamna Newspaper
+# Delon News — Arabic News Reader, Classifier & Rehamna Newspaper
 
-Delon is an **Arabic news aggregation, classification and analytics platform** built with
-**Flask**, **SQLite**, **React** and **AI/NLP tools**. It collects news from RSS feeds
-(up to ~100 websites in 10 minutes), classifies and summarizes Arabic articles, tracks
-social shares, exports daily Excel/Word reports and generates a **front-page style PDF
-newspaper of all news about Rehamna (الرحامنة)**.
+Delon collects Arabic news from **90 RSS feeds on 64 Moroccan news sites**, classifies every
+story, follows everything about the **Rehamna province (الرحامنة)**, and prints it as a
+**front-page newspaper PDF with photos**. It runs as a **Windows app**, a **standalone Android
+app** (no PC or server needed) and a **web app**.
 
-It runs as a **website**, a **Windows app (`Delon.exe`)** and an **Android app (`Delon.apk`)**.
-
-![Delon reader](screenshots/reader-light.png)
+![Delon desktop](screenshots/reader-light.png)
 
 <p align="center">
-  <img src="screenshots/reader-dark.png" width="49%" alt="Dark mode" />
-  <img src="screenshots/reader-mobile.png" width="49%" alt="Mobile layout" />
+  <img src="screenshots/mobile-home.png" width="24%" alt="Home (cards)" />
+  <img src="screenshots/mobile-article.png" width="24%" alt="Article" />
+  <img src="screenshots/mobile-normal.png" width="24%" alt="Home (normal list)" />
+  <img src="screenshots/mobile-settings.png" width="24%" alt="Profile and settings" />
 </p>
 
 ---
 
-## 📥 Download
+## Download
 
-| Platform | File | Where to get it |
+Every push publishes a new release automatically.
+
+| Platform | File | Get it |
 |---|---|---|
-| Windows 10/11 | `Delon.exe` | **Releases → latest** (or Actions → Build Windows app → Artifacts) |
-| Android | `Delon.apk` | **Releases → latest** (or Actions → Build Android app → Artifacts) |
-| Web / server | — | `python main.py` (see [Run from source](#-run-from-source)) |
+| Android 6+ | `Delon.apk` | [Latest release](https://github.com/Ayyoubsghuri/Delon-News-Feed-Classifier/releases/latest) |
+| Windows 10/11 | `Delon.exe` | [Latest release](https://github.com/Ayyoubsghuri/Delon-News-Feed-Classifier/releases/latest) |
+| Web / server | — | `python main.py` — see [Run from source](#run-from-source) |
 
-Both apps are built automatically by GitHub Actions on every push to `main` (and `claude/**`
-branches) and published to the GitHub **Releases** page as `v<VERSION>` (see the `VERSION`
-file — bump it to start a new release).
-
----
-
-## ✨ Features
-
-### Three-pane reader
-- **Sidebar**: Unread, Today, Bookmarks, the **أخبار الرحامنة** smart list, and your
-  categories as folders that contain each news source (with site icon and unread count).
-- **Article list**: bold unread titles, source, category and "x hours ago".
-- **Reader**: large title, source, author • time, photo and comfortable Arabic typography.
-- Toolbar: AI summary ✨, bookmark, share counts, delete, mark unread, open the original.
-- Search, mark-all-as-read, light / dark / system theme.
-- On phones the panes stack (sidebar → list → article) with back buttons and slide transitions.
-- Smooth animations: sliding selection highlights, staggered lists, article fade-ins, animated
-  dialogs and folders (automatically reduced when the OS "reduce motion" setting is on).
-- Read state and bookmarks are stored on the device.
-
-### 🗞️ Rehamna front-page PDF
-
-<p align="center"><img src="screenshots/rehamna-newspaper.png" width="420" alt="Rehamna newspaper sample (test data)" /></p>
-
-A newspaper built from every stored article that mentions Rehamna
-(الرحامنة، ابن جرير، سيدي بوعثمان، صخور الرحامنة…):
-
-- Masthead **أخبار الرحامنة** (Lalezar) with a red date box, issue number and a headlines strip.
-- Typography like a printed Arabic daily: Cairo headlines, Noto Naskh body text, Tajawal labels,
-  red category tags and hairlines between columns.
-- **Lead story** with a large photo, then an **editorial** that summarizes all the news
-  (written by AI when an OpenRouter key is configured, otherwise generated automatically).
-- **"في هذا العدد"** index box, then 3 right-to-left columns of stories with photos,
-  category, source and time. Continues on as many pages as needed.
-- Photos come from the RSS image, the article's `<img>`, or the page's `og:image`.
-- Choose the period: **Today / 3 days / Week / Month**, and the maximum number of articles.
-- Every generated PDF is archived in `reports/rehamna/YYYY/MM/`.
-- Detection words are editable in [`json/rehamna.json`](json/rehamna.json).
-
-In the app: **sidebar → Front page PDF…** (or the **PDF** button in the Rehamna list).
-
-### Backend
-1. **RSS aggregation** — safe parsing of malformed feeds, duplicate removal, SQLite storage.
-2. **Arabic text processing** — HTML cleaning, Alef/Hamza/diacritics/Tatweel normalization.
-3. **Classification** — weighted Arabic keywords + city detection into:
-   شؤون أمنية · شؤون سياسية · شؤون جهوية · مجالس منتخبة · مختلفات
-4. **AI summaries** (OpenRouter), cached for 24 hours.
-5. **Keywords & places management** (`json/keywords.json`, `json/places.json`).
-6. **Feed management** — add a website and Delon finds its RSS feed (`json/links.json`).
-7. **Social share analytics** (SharedCount, optional).
-8. **Daily Excel & Word reports** and feed-health reports.
-9. **Feed health** — every feed URL is checked on each update (and with **Check now**):
-   the dashboard shows **Working feeds: X of 90** and lists each problem with its reason —
-   SSL certificate error, HTTP 403/404/500, timeout, site not found, HTML page instead of a
-   feed, empty feed, broken XML, or XML errors that were repaired automatically.
-   API: `GET /feeds/health` (last check) · `GET /feeds/health?run=1` (check all now).
-10. **Analytics dashboard** — animated KPIs, articles per day (with Rehamna overlay), categories
-   donut, top sources, publishing hours and feed health for 7 / 30 / 90 days
-   (`GET /analytics/overview?days=30`).
-
-   ![Analytics](screenshots/analytics-dark.png)
+The APK is debug-signed: allow **"Install unknown apps"** to install it. If an older version
+shows the old icon, uninstall it first.
 
 ---
 
-## 💻 Windows app
+## Features
 
-1. Download `Delon.exe` and double-click it — the backend starts and Delon opens in its own window.
-2. Optional: put your `secret.env` **next to `Delon.exe`** to enable AI summaries / share counts.
-3. Your data (database, feeds, keywords, reports, `delon.log`) is kept in `%APPDATA%\Delon`.
+### Reading
+- **Two layouts — Cards (default) or Normal list.** Cards show the source logo with a verified
+  tick, the time, a bold headline, a large rounded photo, the reading time and category, and
+  bookmark / share buttons. Normal is a compact list grouped by today / yesterday / earlier.
+  Switch with the layout button on the home header (phone) or the list header (desktop), or in
+  **Profile → شكل الأخبار**.
+- **Popular news deck** (cards layout): the latest photo stories stacked; swipe for the next.
+- **Article view**: full-width photo, source header, large headline, *by source · category ·
+  reading time*, AI summary, adjustable text size, bookmark, share, open the site, delete.
+- **Default image** for stories without a photo (source logo + name).
+- **Search, category filters, bookmarks (All / Unread / Read), read/unread tracking.**
+- **Light / dark / system theme**, IBM Plex Sans Arabic throughout, smooth animations.
 
-Command-line options:
+### Rehamna (الرحامنة)
+- Dedicated page showing **today** by default, with Yesterday · Today+yesterday · Week · All,
+  and today / yesterday / week counters.
+- Detection words — the province, Ben Guerir, Sidi Bou Othmane and all communes in Arabic and
+  Latin — live in [`json/rehamna.json`](json/rehamna.json) and are editable in the app. Stories
+  that mention Rehamna are always kept, even without other watch-list keywords.
+
+### Front-page newspaper PDF
+<img src="screenshots/rehamna-newspaper.png" width="320" align="right" alt="Rehamna newspaper" />
+
+- Masthead **أخبار الرحامنة** with date, issue number and a headlines strip, a lead story with a
+  large photo, an editorial (written by AI from all stories when an OpenRouter key is set),
+  an "in this issue" box, then three right-to-left columns of stories with photos.
+- Generated **on the phone** (share sheet to save / send / print) or by the server
+  (`/rehamna/newspaper.pdf`), today by default.
+
+<br clear="right" />
+
+### Statistics & feed health
+- Articles per day (with Rehamna), categories, top sources, publishing hours — 7 / 30 / 90 days.
+- **Feed health**: every feed is checked on each update or with **Check now** —
+  *Working feeds X of 90* plus each problem with its reason: SSL certificate error,
+  HTTP 4xx/5xx, timeout, site not found, HTML page instead of a feed, empty feed, broken XML,
+  or XML errors repaired automatically.
+
+### News engine (server and phone)
+- Tolerant RSS/Atom parsing (repairs broken XML), duplicate and near-duplicate removal
+  (TF-IDF), Arabic normalization.
+- Classification with weighted Arabic keywords into
+  شؤون جهوية · شؤون أمنية · شؤون سياسية · مجالس منتخبة · مختلفات.
+- Places + keywords watch-lists, category balancing, AI summaries (OpenRouter, optional).
+- Server extras: daily Excel / Word reports, feed management API, SharedCount share counts.
+
+---
+
+## Android app — standalone
+
+`Delon.apk` does everything on the phone — **no computer or server needed**:
+fetching all feeds (native HTTP), classifying, storing (IndexedDB, 7 / 30 / 90 days; bookmarks
+kept forever), auto-updating when opened and with pull-to-refresh, and building the newspaper
+PDF. Sources, Rehamna words, AI key, theme, layout and retention are set in **Profile**.
+
+Preview the phone UI in a browser: `http://localhost:3000/?mobile=1`.
+
+## Windows app
+
+Double-click `Delon.exe`: the backend starts and Delon opens in its own window. Data lives in
+`%APPDATA%\Delon`; put `secret.env` next to the exe for AI / SharedCount keys.
 
 | Option | Effect |
 |---|---|
-| `--lan` | Also listen on your Wi-Fi so other devices can open Delon in a browser (address shown in the window title) |
+| `--lan` | Also listen on your Wi-Fi so other devices can open Delon in a browser |
 | `--port 5000` | Preferred port (the next free one is used if busy) |
 | `--browser` | Open in your web browser instead of an app window |
 | `--headless` | Run only the server |
 
-> The window uses Microsoft Edge WebView2 (built into Windows 10/11). If it is missing,
-> Delon opens in your browser instead.
-
-## 📱 Android app — standalone
-
-`Delon.apk` works **on its own: no PC or server needed**. Everything the Python backend does
-runs inside the phone:
-
-- **Fetches all RSS feeds** directly (native HTTP, no CORS limits), filters them with the same
-  places + keywords, classifies them with the same weighted rules, removes near-duplicates
-  and balances categories — a JavaScript port of `main.py`.
-- **Stores the news on the phone** (IndexedDB), keeps it 7 / 30 / 90 days (bookmarks forever),
-  updates automatically when opened (if older than 30 min) and with pull-to-refresh.
-- **Builds the Rehamna front-page PDF on the phone** (photos, columns, Arabic typography) and
-  opens the share sheet to save it, send it on WhatsApp, print, etc.
-- **AI summaries / editorial**: optional — paste an OpenRouter key in Settings.
-- Manage sources (add a site, remove a site) and edit the Rehamna words in Settings.
-
-Its own mobile design — a clean **news-hub style** shared with the desktop: near-white background
-with a soft green tint, white rounded cards, black pills and **IBM Plex Sans Arabic**. Story cards
-show the source logo with a verified tick, the time, a bold headline, a large rounded photo and
-bookmark/share buttons; a "continue reading" photo carousel; a floating pill bottom bar; articles
-open on a full-bleed photo with a white sheet, a "source | category | reading time" line, and text
-that fades in as you read; Saved (All / Unread / Read), Rehamna, and Profile with reading stats. Preview it in a browser with `http://localhost:3000/?mobile=1`.
-
-<p align="center">
-  <img src="screenshots/mobile-home.png" width="24%" alt="Home" />
-  <img src="screenshots/mobile-article.png" width="24%" alt="Article" />
-  <img src="screenshots/mobile-rehamna.png" width="24%" alt="Rehamna" />
-  <img src="screenshots/mobile-settings.png" width="24%" alt="Settings" />
-</p>
-
-The APK is debug-signed: it installs directly (allow "install unknown apps"); a release
-key is only needed to publish on the Play Store.
-
 ---
 
-## 🔑 Configuration (`secret.env`)
+## Configuration (`secret.env`)
 
 ```env
-OPENROUTER_API_KEY=sk-or-...            # AI summaries + AI newspaper editorial (optional)
+OPENROUTER_API_KEY=sk-or-...            # AI summaries + newspaper editorial (optional)
 OPENROUTER_MODEL=openai/gpt-4o-mini     # any OpenRouter model id
 SHARED_API_KEY=...                      # SharedCount share counts (optional)
 ```
 
-Everything works without these keys; the related features are simply disabled.
+Everything works without these keys. On Android the OpenRouter key is entered in Profile.
 
 ---
 
-## ▶️ Run from source
+## Run from source
+
+Python 3.11 is recommended.
 
 ```bash
-pip install -r requirements.txt
-python main.py
+pip install -r requirements-desktop.txt   # lean; requirements.txt adds the heavy ML extras
+python main.py                            # http://localhost:5000
 ```
-
-Open http://localhost:5000 — Flask serves the compiled React app from `build/`.
 
 Frontend development:
 
 ```bash
 cd delon-frontend
 npm ci
-npm start          # http://localhost:3000, talks to the API on :5000
+npm start          # http://localhost:3000 (desktop UI) — add ?mobile=1 for the phone UI
 npm run build      # then copy delon-frontend/build → build/
 ```
 
-### Build Delon.exe yourself (on Windows, Python 3.11)
+### Build the apps yourself
+
+Windows (Python 3.11):
 
 ```bash
 cd delon-frontend && npm ci && npm run build && cd ..
@@ -180,61 +145,63 @@ pip install -r requirements-desktop.txt
 pyinstaller delon.spec        # → dist\Delon.exe
 ```
 
-### Build Delon.apk yourself (Android SDK + Java 21)
+Android (Android SDK + Java 21):
 
 ```bash
 cd delon-frontend
 npm ci && npm run build
-npx cap add android           # first time only
+npx cap add android
+python3 scripts/android-icons.py      # big DELON launcher icon
+python3 scripts/android-nosplash.py   # open straight into the app
 npx cap sync android
 cd android && ./gradlew assembleDebug
 ```
 
+To publish a new release, bump [`VERSION`](VERSION) and push.
+
 ---
 
-## 🔌 API
+## API
 
 | Method | Endpoint | Description |
 |---|---|---|
-| GET | `/articles?days=1&category=&source=&q=` | Stored articles (fast) |
+| GET | `/articles?days=1&category=&source=&q=` | Stored articles |
 | GET | `/fetch-rss` | Fetch all feeds, classify and store today's news |
-| GET | `/search?query=` | Search today's articles (`all`, or `1`–`5` for a category) |
-| GET | `/rehamna/articles?days=7` | Articles related to Rehamna |
-| GET | `/rehamna/newspaper.pdf?days=1&limit=40&ai=1&download=1` | Rehamna front-page PDF |
+| GET | `/rehamna/articles?days=7` | Articles about Rehamna |
+| GET | `/rehamna/newspaper.pdf?days=1&limit=40&ai=1&download=1` | Front-page PDF |
+| GET | `/feeds/health` · `?run=1` | Last feed check · check every feed now |
+| GET | `/analytics/overview?days=30` | Dashboard data |
 | GET | `/get-article-summary?article_id=` | AI summary |
 | GET | `/get-share-counts?url=` | Social share counts |
-| DELETE | `/delete?article_id=&article_title=` | Delete an article (and ignore it in future fetches) |
+| DELETE | `/delete?article_id=&article_title=` | Delete an article (skipped in future fetches) |
 | POST | `/add-rss-feed` `{ "url": "…" }` | Find and add a website's RSS feed |
-| GET | `/list-feeds`, `/check-feeds` | Feed list / health |
-| GET/POST/DELETE | `/keywords/*`, `/places/*` | Manage keywords and places |
-| GET | `/analytics/*` | Dashboard statistics |
+| GET/POST/DELETE | `/keywords/*`, `/places/*` | Manage watch-lists |
 
 ---
 
-## 🗂️ Project structure
+## Project structure
 
 ```
-main.py                 Flask API (aggregation, classification, reports)
-newspaper_pdf.py        Rehamna newspaper PDF generator (ReportLab + Arabic shaping)
-desktop.py              Desktop launcher used for Delon.exe
-delon.spec              PyInstaller build recipe
-json/                   Feeds, keywords, places, Rehamna terms
-fonts/                  Newspaper fonts (OFL): Lalezar, Cairo, Noto Naskh Arabic, Tajawal
-build/                  Compiled React app served by Flask
-delon-frontend/         React + Tailwind source, Capacitor config for Android
-assets/                 App icons and splash screen
-.github/workflows/      Windows .exe and Android .apk builds
+main.py                    Flask API: aggregation, classification, reports, feed health
+newspaper_pdf.py           Rehamna newspaper PDF (ReportLab + Arabic shaping)
+desktop.py · delon.spec    Windows launcher and PyInstaller recipe
+json/                      Feeds, keywords, places, Rehamna words, classifier rules
+fonts/                     Newspaper fonts for the server PDF (OFL)
+build/                     Compiled web app served by Flask
+delon-frontend/src/
+  App.js, components/      Desktop / web reader
+  mobile/                  Android app (UI) and mobile/engine (fetch, classify, store, PDF)
+  css/murekkep.css         Shared theme (colours, IBM Plex Sans Arabic)
+delon-frontend/scripts/    Data copy, Android icon and no-splash scripts
+.github/workflows/         Builds Delon.exe and Delon.apk and publishes releases
+VERSION                    Release version
 ```
 
-## 🛠️ Tech stack
-Flask · SQLite · React · Tailwind CSS · Capacitor · PyInstaller · pywebview ·
-ReportLab · arabic-reshaper · python-bidi · scikit-learn · OpenRouter · Pandas · OpenPyXL ·
-python-docx · SharedCount
+## Tech stack
+Flask · SQLite · React · Tailwind CSS · framer-motion · Recharts · Capacitor · jsPDF ·
+PyInstaller · pywebview · ReportLab · scikit-learn · OpenRouter
 
-## 📌 Use cases
-News monitoring · Arabic media analysis · Daily press reports · Local (Rehamna) press reviews ·
-Social media impact tracking
-
-## 📄 License
-Private / Internal Use. The bundled fonts (Lalezar, Cairo, Noto Naskh Arabic, Tajawal) are
-licensed under the SIL Open Font License — see `fonts/licenses/`.
+## License
+Private / internal use. Bundled fonts (IBM Plex Sans Arabic, Noto Naskh/Kufi Arabic, Lalezar,
+Cairo, Tajawal) are under the SIL Open Font License — see `fonts/licenses/`,
+`delon-frontend/src/fonts-m/` and `delon-frontend/src/mobile/fonts/`.

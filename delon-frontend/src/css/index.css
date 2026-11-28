@@ -94,9 +94,8 @@ body {
 
 @layer components {
   .tb-btn {
-    @apply inline-flex h-8 w-8 items-center justify-center rounded-md text-zinc-500 transition-colors
-      hover:bg-black/[0.06] hover:text-zinc-800 disabled:opacity-60
-      dark:text-zinc-400 dark:hover:bg-white/10 dark:hover:text-zinc-100;
+    @apply inline-flex h-9 w-9 items-center justify-center rounded-full bg-[var(--m-chip)] text-[var(--m-ink)]
+      transition-colors hover:bg-[var(--m-line)] disabled:opacity-60;
   }
 }
 @layer utilities {

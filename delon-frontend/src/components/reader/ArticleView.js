@@ -2,8 +2,9 @@ import React, { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import {
   ExternalLink, Bookmark, Trash2, Share2, ChevronLeft, CircleDot, Sparkles, Loader2, Newspaper } from "lucide-react";
-import { timeAgo, firstImage, toParagraphs, stripHtml } from "../../lib/format";
+import { firstImage, toParagraphs, stripHtml } from "../../lib/format";
 import { fetchJSON, openExternal } from "../../lib/api";
+import { SourceHeader, readMinutes } from "../../mobile/ui";
 
 function Tool({ title, onClick, children, active, disabled }) {
   return (
@@ -38,7 +39,7 @@ export default function ArticleView({
 
   if (!article) {
     return (
-      <div className="flex h-full flex-col items-center justify-center m-paper text-zinc-400">
+      <div className="flex h-full flex-col items-center justify-center text-[var(--m-muted)]">
         <motion.div
           initial={{ opacity: 0, scale: 0.9, y: 8 }}
           animate={{ opacity: 1, scale: 1, y: [0, -6, 0] }}
@@ -80,8 +81,8 @@ export default function ArticleView({
   };
 
   return (
-    <section className="flex h-full flex-col m-paper">
-      <header className="flex h-12 shrink-0 items-center gap-1 px-3 text-zinc-500 pt-safe box-content">
+    <section className="flex h-full flex-col">
+      <header className="flex h-12 shrink-0 items-center gap-2 px-4 pt-3 pt-safe box-content">
         {onBack && <Tool title="Back" onClick={onBack}><ChevronLeft size={20} /></Tool>}
         <Tool title="Mark as unread" onClick={onMarkUnread}><CircleDot size={16} /></Tool>
         <Tool title="AI summary" onClick={summarize} disabled={summarizing}>
@@ -90,7 +91,7 @@ export default function ArticleView({
         <div className="ml-auto flex items-center gap-1">
           <Tool title={bookmarked ? "Remove bookmark" : "Bookmark"} onClick={onToggleBookmark} active={bookmarked}>
             <motion.span key={bookmarked ? "on" : "off"} initial={{ scale: 0.5 }} animate={{ scale: [0.5, 1.25, 1] }} transition={{ duration: 0.35 }} className="flex">
-              <Bookmark size={16} className={bookmarked ? "fill-orange-500" : ""} />
+              <Bookmark size={16} className={bookmarked ? "fill-current" : ""} />
             </motion.span>
           </Tool>
           <Tool title="Share counts" onClick={loadShares}><Share2 size={16} /></Tool>
@@ -125,20 +126,25 @@ export default function ArticleView({
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: -8 }}
           transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
-          className="mx-auto max-w-[700px] px-6 pb-24 pt-6 sm:px-8"
+          className="mx-auto max-w-[760px] px-6 pb-24 pt-4 sm:px-8"
         >
+          {image && imgOk && (
+            <motion.img src={image} alt="" onError={() => setImgOk(false)}
+              initial={{ opacity: 0, scale: 0.98 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.5 }}
+              className="mb-6 max-h-[400px] w-full rounded-[26px] object-cover" />
+          )}
           <div dir="rtl">
-            {article.category && (
-              <span className="inline-block rounded-full bg-[var(--m-chip)] px-3 py-1 text-[11px] font-bold m-ink">{article.category}</span>
-            )}
-            <h1 className="m-ink mt-3 text-[27px] font-bold leading-[1.5]">{stripHtml(article.title)}</h1>
-            <div className="mt-3 flex items-center gap-2.5">
-              <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[var(--m-red-soft)] text-[11px] font-bold text-[var(--m-red)]" dir="ltr">
-                {(article.source || "?").replace(/^www\./, "").slice(0, 2).toUpperCase()}
-              </span>
-              <span className="m-muted text-[13px]">
-                <bdi dir="ltr">{article.source}</bdi> · <bdi dir="ltr">{timeAgo(article.pubDate || article.time || article.timestamp)}</bdi>
-              </span>
+            <SourceHeader article={article} />
+            <h1 className="m-ink mt-4 text-[28px] font-bold leading-[1.5]">{stripHtml(article.title)}</h1>
+            <div className="mt-1 text-[12.5px] text-[var(--m-muted)]">
+              {new Date(article.pubDate).toString() !== "Invalid Date" && new Date(article.pubDate).toLocaleString("ar-MA", { day: "numeric", month: "long", year: "numeric", hour: "2-digit", minute: "2-digit" })}
+            </div>
+            <div className="mt-3 flex flex-wrap items-center gap-3 text-[13px]">
+              <span className="m-ink font-semibold">بقلم <bdi dir="ltr">{article.source}</bdi></span>
+              <span className="h-4 w-px bg-[var(--m-line)]" />
+              <span className="m-ink font-semibold">{article.category || "خبر"}</span>
+              <span className="h-4 w-px bg-[var(--m-line)]" />
+              <span className="text-[var(--m-muted)]">{readMinutes(article)} د قراءة</span>
             </div>
           </div>
 
@@ -151,19 +157,6 @@ export default function ArticleView({
             </div>
           )}
 
-          {image && imgOk && (
-            <figure className="my-8">
-              <motion.img
-                src={image}
-                alt=""
-                initial={{ opacity: 0, scale: 0.97 }}
-                animate={{ opacity: 1, scale: 1 }}
-                transition={{ duration: 0.6, delay: 0.1, ease: [0.22, 1, 0.36, 1] }}
-                onError={() => setImgOk(false)}
-                className="mx-auto max-h-[420px] w-full rounded-md object-cover shadow-[0_10px_30px_-10px_rgba(0,0,0,0.35)]"
-              />
-            </figure>
-          )}
 
           {summary && (
             <motion.div initial={{ opacity: 0, y: 10, scale: 0.98 }} animate={{ opacity: 1, y: 0, scale: 1 }} transition={{ duration: 0.35 }} dir="auto" className="my-6 rounded-xl border border-violet-200 dark:border-violet-900 bg-violet-50 dark:bg-violet-950/40 p-4 text-[15px] leading-8 m-ink">

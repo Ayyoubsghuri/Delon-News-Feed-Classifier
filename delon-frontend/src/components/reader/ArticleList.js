@@ -1,45 +1,43 @@
 import React from "react";
 import { motion } from "framer-motion";
-import { Search, PanelLeft, CheckCheck, ChevronLeft, FileDown } from "lucide-react";
+import { Search, PanelLeft, CheckCheck, ChevronLeft, FileDown, LayoutGrid, LayoutList } from "lucide-react";
+import { NewsCard } from "../../mobile/ui";
 import { timeAgo, stripHtml, firstImage } from "../../lib/format";
 
 export default function ArticleList({
   title, articles, selectedId, onSelect, readIds, query, setQuery, onMarkAllRead,
-  onToggleSidebar, onBack, loading, isRehamna, onNewspaper,
+  onToggleSidebar, onBack, loading, isRehamna, onNewspaper, layout = "cards", setLayout, onBookmark,
 }) {
   return (
-    <section className="flex h-full w-full flex-col m-paper border-r border-[var(--m-line)]">
-      <header className="shrink-0 border-b border-[var(--m-line)] pt-safe">
-        <div className="flex h-12 items-center gap-1 px-3 text-zinc-500">
+    <section className="flex h-full w-full flex-col">
+      <header className="shrink-0 px-4 pb-3 pt-4 pt-safe">
+        <div className="flex items-center gap-2">
           {onBack ? (
-            <button className="tb-btn" onClick={onBack} title="Back"><ChevronLeft size={20} /></button>
+            <button className="tb-btn" onClick={onBack} title="Back"><ChevronLeft size={19} /></button>
           ) : (
-            <button className="tb-btn" onClick={onToggleSidebar} title="Toggle sidebar"><PanelLeft size={17} /></button>
+            <button className="tb-btn" onClick={onToggleSidebar} title="Toggle sidebar"><PanelLeft size={16} /></button>
           )}
-          <button className="tb-btn" onClick={onMarkAllRead} title="Mark all as read"><CheckCheck size={17} /></button>
+          <button className="tb-btn" onClick={onMarkAllRead} title="Mark all as read"><CheckCheck size={16} /></button>
+          {setLayout && (
+            <button className="tb-btn" title={layout === "cards" ? "List view" : "Cards view"} onClick={() => setLayout(layout === "cards" ? "normal" : "cards")}>
+              {layout === "cards" ? <LayoutList size={16} /> : <LayoutGrid size={16} />}
+            </button>
+          )}
           {isRehamna && (
-            <button className="tb-btn !w-auto px-2 text-[12px] font-medium text-[var(--m-muted)]"
-              onClick={onNewspaper} title="Generate front-page PDF">
+            <button className="tb-btn !w-auto px-3 text-[12px] font-semibold" onClick={onNewspaper} title="Generate front-page PDF">
               <FileDown size={15} className="mr-1" /> PDF
             </button>
           )}
-          <div className="ml-auto text-right">
-            <div className="text-[13px] font-semibold m-ink leading-tight" dir="auto">{title}</div>
-            <div className="text-[11px] text-zinc-400 leading-tight">{articles.length} items</div>
+          <div className="ml-auto min-w-0 text-right">
+            <div className="truncate text-[19px] font-bold leading-tight m-ink" dir="auto">{title}</div>
+            <div className="text-[11.5px] leading-tight text-[var(--m-muted)]">{articles.length} items</div>
           </div>
         </div>
-        <div className="px-3 pb-2">
-          <label className="flex items-center gap-2 rounded-md bg-[var(--m-chip)] px-2 py-1.5 text-zinc-500">
-            <Search size={14} />
-            <input
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              placeholder="Search"
-              dir="auto"
-              className="w-full bg-transparent text-[13px] m-ink outline-none placeholder:text-zinc-400"
-            />
-          </label>
-        </div>
+        <label className="mt-3 flex items-center gap-2 rounded-full bg-[var(--m-card)] px-4 py-2.5 text-[var(--m-muted)] m-shadow">
+          <Search size={15} />
+          <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search" dir="auto"
+            className="w-full bg-transparent text-[13.5px] m-ink outline-none placeholder:text-[var(--m-muted)]" />
+        </label>
       </header>
 
       <div className="flex-1 overflow-y-auto">
@@ -55,9 +53,19 @@ export default function ArticleList({
           </div>
         )}
         {!loading && articles.length === 0 && (
-          <div className="p-8 text-center text-sm text-zinc-400">Nothing here.</div>
+          <div className="p-8 text-center text-sm text-[var(--m-muted)]">Nothing here.</div>
         )}
-        <ul key={title}>
+        {layout === "cards" && (
+          <div key={title} className="space-y-4 px-4 pb-6">
+            {articles.map((a, i) => (
+              <div key={a.id} className={`rounded-[30px] transition-shadow ${a.id === selectedId ? "ring-2 ring-[var(--m-ink)] ring-offset-2 ring-offset-[var(--m-paper)]" : ""}`}>
+                <NewsCard article={a} index={i} unread={!readIds.has(a.id)} onOpen={onSelect} onBookmark={onBookmark} />
+              </div>
+            ))}
+          </div>
+        )}
+        {layout !== "cards" && (
+        <ul key={title} className="mx-3 mb-6 overflow-hidden rounded-[24px] bg-[var(--m-card)] m-shadow">
           {articles.map((a, i) => {
             const active = a.id === selectedId;
             const unread = !readIds.has(a.id);
@@ -71,8 +79,8 @@ export default function ArticleList({
                 <motion.button
                   whileTap={{ scale: 0.985 }}
                   onClick={() => onSelect(a)}
-                  className={`relative block w-full border-b border-[var(--m-line)] px-4 py-3 text-left transition-colors
-                    ${active ? "" : "hover:bg-black/[0.025] dark:hover:bg-white/[0.04]"}`}
+                  className={`relative block w-full border-b border-[var(--m-line)] px-4 py-3 text-left transition-colors last:border-b-0
+                    ${active ? "" : "hover:bg-[var(--m-chip)]"}`}
                 >
                   {active && (
                     <motion.span
@@ -109,6 +117,7 @@ export default function ArticleList({
             );
           })}
         </ul>
+        )}
       </div>
     </section>
   );
