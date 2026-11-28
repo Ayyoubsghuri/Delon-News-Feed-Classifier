@@ -5,7 +5,7 @@ import {
   Rss, Type, Sparkles, Palette, Clock, Database, ChevronLeft, BarChart3, BadgeCheck,
 } from "lucide-react";
 import { Pills, Segmented, SectionHead, NewsCard, CardDeck, StoryRow, Sheet, Empty, Header, RoundBtn, arAgo } from "./ui";
-import { timeAgo, firstImage } from "../lib/format";
+import { firstImage } from "../lib/format";
 import { CATEGORIES } from "./engine/classify";
 import { buildNewspaper, collect, savePdf } from "./engine/newspaper";
 import { editorial as aiEditorial, aiConfig } from "./engine/ai";
