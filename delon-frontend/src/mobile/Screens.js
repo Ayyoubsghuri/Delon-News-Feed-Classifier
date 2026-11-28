@@ -2,9 +2,9 @@ import React, { useEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion, useMotionValue, useTransform, animate } from "framer-motion";
 import {
   RefreshCw, Newspaper, Search, X, Loader2, Plus, Trash2, Check, Settings, ArrowRight, MoreVertical,
-  Rss, Type, Sparkles, Palette, Clock, Database, ChevronLeft, BarChart3, BadgeCheck,
+  Rss, Type, Sparkles, Palette, Clock, Database, ChevronLeft, BarChart3, BadgeCheck, LayoutGrid,
 } from "lucide-react";
-import { Pills, Segmented, SectionHead, NewsCard, CardDeck, StoryRow, Sheet, Empty, Header, RoundBtn, arAgo } from "./ui";
+import { Pills, Segmented, SectionHead, NewsCard, CardDeck, StoryRow, StoryList, LayoutToggle, Sheet, Empty, Header, RoundBtn, arAgo } from "./ui";
 import { firstImage } from "../lib/format";
 import { CATEGORIES } from "./engine/classify";
 import { buildNewspaper, collect, savePdf } from "./engine/newspaper";
@@ -57,7 +57,7 @@ function PullToRefresh({ onRefresh, children, scrollRef }) {
 const AR_DATE = new Intl.DateTimeFormat("ar-MA", { weekday: "long", day: "numeric", month: "long" });
 
 /** Full-screen list ("News" screen of the reference): back · title · more. */
-export function NewsListPage({ title, articles, readIds, onOpen, onMore, onBookmark, onBack }) {
+export function NewsListPage({ title, articles, readIds, onOpen, onMore, onBookmark, onBack, layout = "cards" }) {
   const [limit, setLimit] = useState(20);
   return (
     <motion.div className="m-app fixed inset-0 z-[35] overflow-y-auto" initial={{ x: "100%" }} animate={{ x: 0 }} exit={{ x: "100%" }}
@@ -69,10 +69,14 @@ export function NewsListPage({ title, articles, readIds, onOpen, onMore, onBookm
           <RoundBtn><MoreVertical size={18} /></RoundBtn>
         </div>
       </div>
-      <div className="space-y-4 px-4 pb-10 pt-2">
-        {articles.slice(0, limit).map((a, i) => (
-          <NewsCard key={a.id} article={a} index={i} unread={!readIds.has(a.id)} onOpen={onOpen} onMore={onMore} onBookmark={onBookmark} />
-        ))}
+      <div className={`${layout === "cards" ? "space-y-4 px-4" : ""} pb-10 pt-2`}>
+        {layout === "cards" ? (
+          articles.slice(0, limit).map((a, i) => (
+            <NewsCard key={a.id} article={a} index={i} unread={!readIds.has(a.id)} onOpen={onOpen} onMore={onMore} onBookmark={onBookmark} />
+          ))
+        ) : (
+          <StoryList articles={articles.slice(0, limit)} onOpen={onOpen} readIds={readIds} />
+        )}
         {articles.length > limit && (
           <div className="flex justify-center"><button onClick={() => setLimit((l) => l + 20)} className="m-card m-ink m-shadow rounded-full px-6 py-2.5 text-[13px] font-semibold">المزيد</button></div>
         )}
@@ -81,7 +85,32 @@ export function NewsListPage({ title, articles, readIds, onOpen, onMore, onBookm
   );
 }
 
-export function HomeScreen({ articles, readIds, onOpen, onMore, onBookmark, syncing, progress, last, onSync, scrollRef }) {
+/** Normal layout: simple rows grouped by Today / Yesterday / Earlier. */
+function NormalFeed({ list, readIds, onOpen, last, onSync }) {
+  const [limit, setLimit] = useState(40);
+  const shown = list.slice(0, limit);
+  const today = shown.filter((a) => pub(a) >= dayStart(0));
+  const yesterday = shown.filter((a) => pub(a) >= dayStart(1) && pub(a) < dayStart(0));
+  const earlier = shown.filter((a) => !(pub(a) >= dayStart(1)));
+  return (
+    <div className="pb-32">
+      <div className="flex items-center justify-between px-5 pt-4" dir="rtl">
+        <h2 className="m-ink text-[17px] font-bold">آخر الأخبار</h2>
+        {last && <button onClick={onSync} className="m-muted text-[12px]">حُدّث {arAgo(last)}</button>}
+      </div>
+      <StoryList title="اليوم" articles={today} onOpen={onOpen} readIds={readIds} />
+      <StoryList title="أمس" articles={yesterday} onOpen={onOpen} readIds={readIds} />
+      <StoryList title="في وقت سابق" articles={earlier} onOpen={onOpen} readIds={readIds} />
+      {list.length > limit && (
+        <div className="flex justify-center pt-5">
+          <button onClick={() => setLimit((l) => l + 40)} className="m-card m-ink m-shadow rounded-full px-6 py-2.5 text-[13px] font-semibold">المزيد</button>
+        </div>
+      )}
+    </div>
+  );
+}
+
+export function HomeScreen({ articles, readIds, onOpen, onMore, onBookmark, syncing, progress, last, onSync, scrollRef, layout = "normal", setLayout }) {
   const [section, setSection] = useState("all");
   const [q, setQ] = useState("");
   const [searching, setSearching] = useState(false);
@@ -105,6 +134,7 @@ export function HomeScreen({ articles, readIds, onOpen, onMore, onBookmark, sync
       <Header sub={AR_DATE.format(new Date())} title="Delon News"
         right={
           <>
+            {setLayout && <LayoutToggle layout={layout} setLayout={setLayout} />}
             <RoundBtn onClick={() => setSearching((s) => !s)}>{searching ? <X size={19} /> : <Search size={19} />}</RoundBtn>
             <RoundBtn onClick={onSync}><RefreshCw size={18} className={syncing ? "animate-spin" : ""} /></RoundBtn>
           </>
@@ -129,6 +159,8 @@ export function HomeScreen({ articles, readIds, onOpen, onMore, onBookmark, sync
 
       {list.length === 0 ? (
         <Empty icon="📰" title={syncing ? "جاري جلب الأخبار…" : "لا توجد أخبار بعد"} text={syncing ? "يتم قراءة كل المصادر…" : "اسحب للأسفل لتحديث الأخبار"} />
+      ) : layout !== "cards" ? (
+        <NormalFeed list={list} readIds={readIds} onOpen={onOpen} last={last} onSync={onSync} />
       ) : (
         <div className="pb-32">
           <SectionHead title="الأخبار الرائجة" action="عرض الكل" onAction={() => setListOpen(true)} />
@@ -152,7 +184,7 @@ export function HomeScreen({ articles, readIds, onOpen, onMore, onBookmark, sync
       )}
       <AnimatePresence>
         {listOpen && (
-          <NewsListPage title={sectionTitle} articles={list} readIds={readIds} onOpen={onOpen} onMore={onMore} onBookmark={onBookmark} onBack={() => setListOpen(false)} />
+          <NewsListPage title={sectionTitle} articles={list} readIds={readIds} onOpen={onOpen} onMore={onMore} onBookmark={onBookmark} onBack={() => setListOpen(false)} layout={layout} />
         )}
       </AnimatePresence>
     </PullToRefresh>
@@ -160,7 +192,7 @@ export function HomeScreen({ articles, readIds, onOpen, onMore, onBookmark, sync
 }
 
 // ---------------------------------------------------------------- rehamna
-export function RehamnaScreen({ articles, readIds, onOpen, onMore, onBookmark, notify }) {
+export function RehamnaScreen({ articles, readIds, onOpen, onMore, onBookmark, notify, layout = "normal" }) {
   const [sheet, setSheet] = useState(false);
   const [period, setPeriod] = useState("recent");
   const reh = articles.filter((a) => a.rehamna);
@@ -194,12 +226,14 @@ export function RehamnaScreen({ articles, readIds, onOpen, onMore, onBookmark, n
         <Pills id="reh" value={period} onChange={setPeriod}
           options={[["recent", "اليوم وأمس"], ["today", "اليوم"], ["yesterday", "أمس"], ["week", "الأسبوع"], ["all", "الكل"]]} />
       </div>
-      <div className="space-y-4 px-4 pt-4 pb-32">
+      <div className={`${layout === "cards" ? "space-y-4 px-4" : ""} pt-2 pb-32`}>
         {shown.length === 0 ? (
           <Empty icon="🗞️" title={reh.length ? "لا توجد أخبار في هذه الفترة" : "لا توجد أخبار عن الرحامنة بعد"}
             text={reh.length ? "اختر الأسبوع أو الكل لرؤية أخبار أقدم." : "حدّث الأخبار من الصفحة الرئيسية."} />
         ) : (
-          shown.map((a, i) => <NewsCard key={a.id} article={a} index={i} unread={!readIds.has(a.id)} onOpen={onOpen} onMore={onMore} onBookmark={onBookmark} />)
+          layout === "cards"
+            ? shown.map((a, i) => <NewsCard key={a.id} article={a} index={i} unread={!readIds.has(a.id)} onOpen={onOpen} onMore={onMore} onBookmark={onBookmark} />)
+            : <StoryList articles={shown} onOpen={onOpen} readIds={readIds} />
         )}
       </div>
       <AnimatePresence>{sheet && <NewspaperSheet articles={articles} onClose={() => setSheet(false)} notify={notify} />}</AnimatePresence>
@@ -351,7 +385,7 @@ function readingStats() {
   return { count: month.length, time: minutes >= 60 ? `${Math.floor(minutes / 60)}س ${minutes % 60}د` : `${minutes}د`, streak };
 }
 
-export function ProfileScreen({ articles, theme, setTheme, notify, onDataChanged, openStats }) {
+export function ProfileScreen({ articles, theme, setTheme, notify, onDataChanged, openStats, layout = "normal", setLayout }) {
   const [sheet, setSheet] = useState(null);
   const [feeds, setFeeds] = useState({});
   const [ai, setAi] = useState({ key: "", model: "" });
@@ -408,6 +442,7 @@ export function ProfileScreen({ articles, theme, setTheme, notify, onDataChanged
         <SettingRow icon={<Rss size={18} />} label="المصادر" value={Object.keys(feeds).length} onClick={() => setSheet("feeds")} />
         <SettingRow icon={<Type size={18} />} label="كلمات الرحامنة" onClick={() => setSheet("terms")} />
         <SettingRow icon={<Sparkles size={18} />} label="الذكاء الاصطناعي" value={ai.key ? "مفعل" : "غير مفعل"} onClick={() => setSheet("ai")} />
+        <SettingRow icon={<LayoutGrid size={18} />} label="شكل الأخبار" value={layout === "cards" ? "بطاقات" : "عادي"} onClick={() => setSheet("layout")} />
         <SettingRow icon={<Palette size={18} />} label="المظهر" value={{ system: "تلقائي", light: "فاتح", dark: "داكن" }[theme]} onClick={() => setSheet("theme")} />
         <SettingRow icon={<Clock size={18} />} label="مدة الاحتفاظ بالأخبار" value={`${retention} يوما`} onClick={() => setSheet("retention")} />
         <SettingRow icon={<Database size={18} />} label="حذف كل البيانات" danger onClick={async () => {
@@ -475,6 +510,24 @@ export function ProfileScreen({ articles, theme, setTheme, notify, onDataChanged
               setSheet(null);
               notify("تم الحفظ");
             }}><Check size={17} /> حفظ</button>
+          </Sheet>
+        )}
+        {sheet === "layout" && (
+          <Sheet title="شكل الأخبار" onClose={() => setSheet(null)}>
+            <Segmented id="layout" value={layout} onChange={setLayout} options={[["normal", "عادي"], ["cards", "بطاقات"]]} />
+            <div className="mt-4 grid grid-cols-2 gap-3" dir="rtl">
+              {[["normal", "قائمة بسيطة: صورة صغيرة وعنوان، أخبار أكثر في الشاشة."], ["cards", "بطاقات كبيرة بالصور مع الأخبار الرائجة المكدسة."]].map(([k, t]) => (
+                <button key={k} onClick={() => setLayout(k)}
+                  className={`rounded-2xl p-3 text-right text-[12px] leading-relaxed ${layout === k ? "bg-[#111] text-white dark:bg-white dark:text-[#111]" : "m-chip-bg m-muted"}`}>
+                  <div className="mb-2 space-y-1.5">
+                    {k === "normal"
+                      ? [0, 1, 2].map((i) => <div key={i} className="flex items-center gap-1.5"><span className="h-5 w-5 rounded-md bg-current opacity-30" /><span className="h-1.5 flex-1 rounded bg-current opacity-30" /></div>)
+                      : <><span className="block h-12 rounded-lg bg-current opacity-30" /><span className="block h-1.5 w-3/4 rounded bg-current opacity-30" /></>}
+                  </div>
+                  {t}
+                </button>
+              ))}
+            </div>
           </Sheet>
         )}
         {sheet === "theme" && (

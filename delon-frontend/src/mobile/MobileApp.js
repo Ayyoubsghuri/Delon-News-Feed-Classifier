@@ -50,6 +50,7 @@ export default function MobileApp() {
   const [last, setLast] = useState(null);
   const [readList, setReadList] = useStored("delon.m.read", []);
   const [theme, setTheme] = useStored("delon.theme", "system");
+  const [layout, setLayout] = useStored("delon.layout", "normal"); // "normal" (default) | "cards"
   const readIds = useMemo(() => new Set(readList), [readList]);
   const scrollRef = useRef(null);
   const syncingRef = useRef(false);
@@ -152,11 +153,11 @@ export default function MobileApp() {
   };
 
   const screens = {
-    home: <HomeScreen articles={articles} readIds={readIds} onOpen={openArticle} syncing={syncing} progress={progress} last={last} onSync={sync} scrollRef={scrollRef} onMore={setMoreFor} onBookmark={toggleBookmark} />,
-    rehamna: <RehamnaScreen articles={articles} readIds={readIds} onOpen={openArticle} onMore={setMoreFor} onBookmark={toggleBookmark} notify={notify} />,
+    home: <HomeScreen articles={articles} readIds={readIds} onOpen={openArticle} syncing={syncing} progress={progress} last={last} onSync={sync} scrollRef={scrollRef} onMore={setMoreFor} onBookmark={toggleBookmark} layout={layout} setLayout={setLayout} />,
+    rehamna: <RehamnaScreen articles={articles} readIds={readIds} onOpen={openArticle} onMore={setMoreFor} onBookmark={toggleBookmark} notify={notify} layout={layout} />,
     saved: <SavedScreen articles={articles} readIds={readIds} onOpen={openArticle} onBookmark={toggleBookmark} />,
     stats: <StatsScreen articles={articles} />,
-    settings: <ProfileScreen articles={articles} theme={theme} setTheme={setTheme} notify={notify} onDataChanged={reload} openStats={() => setTab("stats")} />,
+    settings: <ProfileScreen articles={articles} theme={theme} setTheme={setTheme} notify={notify} onDataChanged={reload} openStats={() => setTab("stats")} layout={layout} setLayout={setLayout} />,
   };
 
   return (

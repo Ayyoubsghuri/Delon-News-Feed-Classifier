@@ -2,7 +2,7 @@
 // source avatars with a verified tick, minimal grey labels.
 import React, { useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { Bookmark, MoreVertical, Share, Clock, BadgeCheck, Tag } from "lucide-react";
+import { Bookmark, MoreVertical, Share, Clock, BadgeCheck, Tag, LayoutGrid, LayoutList } from "lucide-react";
 import { firstImage, stripHtml, faviconFor } from "../lib/format";
 
 export const CAT_EMOJI = { "شؤون جهوية": "🏛️", "شؤون أمنية": "🚨", "شؤون سياسية": "📜", "مجالس منتخبة": "🗳️", "مختلفات": "🌍" };
@@ -317,3 +317,30 @@ export const RoundBtn = ({ children, onClick, className = "", dark }) => (
     {children}
   </motion.button>
 );
+
+/** "Normal" layout: rows grouped in one white rounded panel. */
+export function StoryList({ articles, onOpen, readIds, title }) {
+  if (!articles.length) return null;
+  return (
+    <div className="px-4">
+      {title && <div className="m-label px-1 pb-2 pt-5" dir="rtl">{title}</div>}
+      <div className="m-card m-shadow m-divide overflow-hidden rounded-[24px] py-1">
+        {articles.map((a, i) => (
+          <StoryRow key={a.id} article={a} index={i} unread={!readIds.has(a.id)} onOpen={onOpen} />
+        ))}
+      </div>
+    </div>
+  );
+}
+
+/** Small round toggle between the normal list and the cards layout. */
+export function LayoutToggle({ layout, setLayout }) {
+  const Icon = layout === "cards" ? LayoutList : LayoutGrid;
+  return (
+    <RoundBtn onClick={() => setLayout(layout === "cards" ? "normal" : "cards")}>
+      <motion.span key={layout} initial={{ rotate: -90, opacity: 0 }} animate={{ rotate: 0, opacity: 1 }} className="flex">
+        <Icon size={18} />
+      </motion.span>
+    </RoundBtn>
+  );
+}
