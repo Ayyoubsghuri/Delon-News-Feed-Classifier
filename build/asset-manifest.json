@@ -1,8 +1,8 @@
 {
   "files": {
-    "main.css": "/static/css/main.9de00b02.css",
-    "main.js": "/static/js/main.e7907516.js",
-    "static/js/245.bd68981f.chunk.js": "/static/js/245.bd68981f.chunk.js",
+    "main.css": "/static/css/main.26b33178.css",
+    "main.js": "/static/js/main.63114d9a.js",
+    "static/js/245.957e0e6c.chunk.js": "/static/js/245.957e0e6c.chunk.js",
     "static/js/209.35aebc5c.chunk.js": "/static/js/209.35aebc5c.chunk.js",
     "static/js/672.915a5d00.chunk.js": "/static/js/672.915a5d00.chunk.js",
     "static/js/453.6ca26999.chunk.js": "/static/js/453.6ca26999.chunk.js",
@@ -31,10 +31,11 @@
     "static/media/NotoKufiArabic-Black.ttf": "/static/media/NotoKufiArabic-Black.75cca03efc1af3dd9db1.ttf",
     "static/media/NotoKufiArabic-Medium.ttf": "/static/media/NotoKufiArabic-Medium.be34e5b2f0e41d4afe63.ttf",
     "static/media/NotoKufiArabic-Bold.ttf": "/static/media/NotoKufiArabic-Bold.d0b07784de3a9f4bf134.ttf",
+    "static/media/PlusJakartaSans.ttf": "/static/media/PlusJakartaSans.5e50807bcca15ac9240a.ttf",
     "index.html": "/index.html",
-    "main.9de00b02.css.map": "/static/css/main.9de00b02.css.map",
-    "main.e7907516.js.map": "/static/js/main.e7907516.js.map",
-    "245.bd68981f.chunk.js.map": "/static/js/245.bd68981f.chunk.js.map",
+    "main.26b33178.css.map": "/static/css/main.26b33178.css.map",
+    "main.63114d9a.js.map": "/static/js/main.63114d9a.js.map",
+    "245.957e0e6c.chunk.js.map": "/static/js/245.957e0e6c.chunk.js.map",
     "209.35aebc5c.chunk.js.map": "/static/js/209.35aebc5c.chunk.js.map",
     "672.915a5d00.chunk.js.map": "/static/js/672.915a5d00.chunk.js.map",
     "453.6ca26999.chunk.js.map": "/static/js/453.6ca26999.chunk.js.map",
@@ -52,7 +53,7 @@
     "400.fdc1865e.chunk.js.map": "/static/js/400.fdc1865e.chunk.js.map"
   },
   "entrypoints": [
-    "static/css/main.9de00b02.css",
-    "static/js/main.e7907516.js"
+    "static/css/main.26b33178.css",
+    "static/js/main.63114d9a.js"
   ]
 }

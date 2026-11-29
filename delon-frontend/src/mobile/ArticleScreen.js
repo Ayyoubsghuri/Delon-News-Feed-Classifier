@@ -60,7 +60,7 @@ export default function ArticleScreen({ article, onBack, onToggleBookmark, onDel
   };
 
   return (
-    <motion.div className="m-app fixed inset-0 z-40" initial={{ x: "100%" }} animate={{ x: 0 }} exit={{ x: "100%" }}
+    <motion.div className="m-app fixed inset-0 z-40" initial={{ x: "100%" }} animate={{ x: 0 }} exit={{ x: "100%", pointerEvents: "none" }}
       transition={{ type: "spring", stiffness: 360, damping: 38 }}>
       <motion.div className="m-bg-ink fixed left-0 right-0 top-0 z-30 h-[3px] origin-right" style={{ scaleX: progress }} />
       <motion.div style={{ opacity: hasPhoto ? barOpacity : 1 }}

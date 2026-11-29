@@ -4,7 +4,7 @@ import {
   RefreshCw, Newspaper, Search, X, Loader2, Plus, Trash2, Check, Settings, ArrowRight, MoreVertical,
   Rss, Type, Sparkles, Palette, Clock, Database, ChevronLeft, BarChart3, LayoutGrid, Bookmark, Inbox,
 } from "lucide-react";
-import { Pills, Segmented, SectionHead, NewsCard, CardDeck, StoryRow, StoryList, LayoutToggle, Sheet, Empty, Skeleton, Header, RoundBtn, arAgo, arCount } from "./ui";
+import { Pills, Segmented, SectionHead, NewsCard, CardDeck, StoryRow, StoryList, LayoutToggle, Sheet, Empty, Skeleton, Header, RoundBtn, Wordmark, arAgo, arCount } from "./ui";
 import { firstImage } from "../lib/format";
 import { CATEGORIES } from "./engine/classify";
 import { buildNewspaper, collect, savePdf } from "./engine/newspaper";
@@ -60,7 +60,7 @@ const AR_DATE = new Intl.DateTimeFormat("ar-MA", { weekday: "long", day: "numeri
 export function NewsListPage({ title, articles, readIds, onOpen, onMore, onBookmark, onBack, layout = "cards" }) {
   const [limit, setLimit] = useState(20);
   return (
-    <motion.div className="m-app fixed inset-0 z-[35] overflow-y-auto" initial={{ x: "100%" }} animate={{ x: 0 }} exit={{ x: "100%" }}
+    <motion.div className="m-app fixed inset-0 z-[35] overflow-y-auto" initial={{ x: "100%" }} animate={{ x: 0 }} exit={{ x: "100%", pointerEvents: "none" }}
       transition={{ type: "spring", stiffness: 380, damping: 40 }}>
       <div className="sticky top-0 z-10 pt-[env(safe-area-inset-top)]" style={{ background: "var(--m-paper)" }}>
         <div className="flex items-center px-4 py-3" dir="rtl">
@@ -131,7 +131,7 @@ export function HomeScreen({ articles, readIds, onOpen, onMore, onBookmark, sync
 
   return (
     <PullToRefresh onRefresh={onSync} scrollRef={scrollRef}>
-      <Header sub={AR_DATE.format(new Date())} title="Delon News"
+      <Header sub={AR_DATE.format(new Date())} title={<Wordmark />}
         right={
           <>
             {setLayout && <LayoutToggle layout={layout} setLayout={setLayout} />}
@@ -532,7 +532,7 @@ export function ProfileScreen({ articles, theme, setTheme, notify, onDataChanged
         )}
         {sheet === "theme" && (
           <Sheet title="المظهر" onClose={() => setSheet(null)}>
-            <Segmented id="theme" value={theme} onChange={setTheme} options={[["system", "تلقائي"], ["light", "فاتح"], ["dark", "داكن"]]} />
+            <Segmented id="theme" value={theme} onChange={(v) => { setTheme(v); setTimeout(() => setSheet(null), 220); }} options={[["system", "تلقائي"], ["light", "فاتح"], ["dark", "داكن"]]} />
           </Sheet>
         )}
         {sheet === "retention" && (

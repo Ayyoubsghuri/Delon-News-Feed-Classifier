@@ -1,6 +1,13 @@
 /* Delon "Hub" theme shared by the desktop reader and the Android app:
    near-white background with a soft green tint, white rounded cards, black ink,
    IBM Plex Sans Arabic for all text. (Variable names kept from the previous theme.) */
+/* Latin letters and digits: Plus Jakarta Sans (Arabic falls through to IBM Plex Sans Arabic). */
+@font-face {
+  font-family: "MLatin";
+  src: url("../fonts-m/PlusJakartaSans.ttf") format("truetype");
+  font-weight: 200 800;
+  unicode-range: U+0000-024F, U+1E00-1EFF, U+2000-206F, U+20AC, U+2122, U+2190-21FF;
+}
 @font-face { font-family: "MPlex"; src: url("../fonts-m/IBMPlexSansArabic-Regular.ttf") format("truetype"); font-weight: 100 400; }
 @font-face { font-family: "MPlex"; src: url("../fonts-m/IBMPlexSansArabic-Medium.ttf") format("truetype"); font-weight: 500; }
 @font-face { font-family: "MPlex"; src: url("../fonts-m/IBMPlexSansArabic-SemiBold.ttf") format("truetype"); font-weight: 600; }
@@ -41,7 +48,7 @@
 
 .m-app {
   color: var(--m-ink);
-  font-family: "MPlex", "SFPro", system-ui, sans-serif;
+  font-family: "MLatin", "MPlex", "SFPro", system-ui, sans-serif;
   background: var(--m-paper);
   isolation: isolate;
 }
@@ -61,8 +68,8 @@
 .theme-switching *, .theme-switching *::before, .theme-switching *::after {
   transition: none !important;
 }
-.m-display, .m-serif, .m-sans { font-family: "MPlex", "SFPro", system-ui, sans-serif; }
-.m-label { font-family: "MPlex", "SFPro", sans-serif; font-size: 11.5px; font-weight: 500; letter-spacing: 0.06em; text-transform: uppercase; color: var(--m-muted); }
+.m-display, .m-serif, .m-sans { font-family: "MLatin", "MPlex", "SFPro", system-ui, sans-serif; }
+.m-label { font-family: "MLatin", "MPlex", "SFPro", sans-serif; font-size: 11.5px; font-weight: 500; letter-spacing: 0.06em; text-transform: uppercase; color: var(--m-muted); }
 
 .m-paper { background: var(--m-paper); }
 .m-card { background: var(--m-card); }

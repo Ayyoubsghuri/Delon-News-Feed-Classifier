@@ -278,9 +278,13 @@ export async function shareArticle(a) {
 
 export function Sheet({ onClose, children, title }) {
   return (
-    <motion.div className="fixed inset-0 z-50 flex items-end bg-black/40" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
+    <motion.div className="fixed inset-0 z-50 flex items-end bg-black/40"
+      initial={{ opacity: 0 }} animate={{ opacity: 1 }}
+      // Stop catching taps the moment the sheet starts closing, so an unfinished
+      // exit animation can never leave an invisible layer over the app.
+      exit={{ opacity: 0, pointerEvents: "none", transition: { duration: 0.18 } }}
       onClick={(e) => e.target === e.currentTarget && onClose()}>
-      <motion.div initial={{ y: "100%" }} animate={{ y: 0 }} exit={{ y: "100%" }} transition={{ type: "spring", stiffness: 380, damping: 38 }}
+      <motion.div initial={{ y: "100%" }} animate={{ y: 0 }} exit={{ y: "100%", transition: { duration: 0.18 } }} transition={{ type: "spring", stiffness: 380, damping: 38 }}
         drag="y" dragConstraints={{ top: 0, bottom: 0 }} dragElastic={{ top: 0, bottom: 0.6 }}
         onDragEnd={(_, info) => info.offset.y > 110 && onClose()}
         className="m-card max-h-[88vh] w-full overflow-y-auto rounded-t-[30px] px-5 pb-[calc(env(safe-area-inset-bottom)+20px)] pt-3">
@@ -398,5 +402,15 @@ export function LayoutToggle({ layout, setLayout }) {
         <Icon size={18} />
       </motion.span>
     </RoundBtn>
+  );
+}
+
+/** "Delon News" wordmark (Latin display type). */
+export function Wordmark({ size = 26 }) {
+  return (
+    <span dir="ltr" className="inline-flex items-baseline gap-[0.28em] leading-none" style={{ fontSize: size, fontFamily: '"MLatin", sans-serif' }}>
+      <span className="m-ink font-extrabold" style={{ letterSpacing: "-0.04em" }}>Delon</span>
+      <span className="m-muted font-medium" style={{ letterSpacing: "-0.02em" }}>News</span>
+    </span>
   );
 }
