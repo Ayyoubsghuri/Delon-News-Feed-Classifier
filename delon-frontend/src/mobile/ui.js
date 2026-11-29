@@ -2,7 +2,7 @@
 // source avatars with a verified tick, minimal grey labels.
 import React, { useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { Bookmark, MoreVertical, Share, Clock, BadgeCheck, Tag, LayoutGrid, LayoutList, TrendingUp, Newspaper } from "lucide-react";
+import { Bookmark, MoreVertical, Share, Clock, BadgeCheck, Tag, LayoutGrid, LayoutList, TrendingUp, Newspaper, CheckCheck } from "lucide-react";
 import { firstImage, stripHtml, faviconFor } from "../lib/format";
 
 export const CAT_COLORS = {
@@ -164,10 +164,10 @@ export const isHot = (a) => {
 /** News Hub card: source header, bold headline, big photo, action row. */
 export function NewsCard({ article, onOpen, onMore, onBookmark, index = 0, unread = true, animate = true }) {
   return (
-    <motion.div initial={animate ? { opacity: 0, y: 16 } : false} animate={{ opacity: 1, y: 0 }} transition={{ delay: Math.min(index, 8) * 0.04, duration: 0.4 }}
+    <motion.div initial={animate ? { opacity: 0, y: 16 } : false} animate={{ opacity: unread ? 1 : 0.6, y: 0 }} transition={{ delay: Math.min(index, 8) * 0.04, duration: 0.4 }}
       onClick={() => onOpen(article)} className="m-card m-shadow cursor-pointer rounded-[28px] p-4 active:scale-[0.99]">
       <SourceHeader article={article} onMore={onMore} />
-      {isHot(article) && (
+      {isHot(article) && unread && (
         <div className="mt-3 inline-flex items-center gap-1 rounded-full bg-[var(--m-green-soft)] px-2.5 py-0.5 text-[11px] font-semibold text-[var(--m-green)]" dir="rtl">
           <TrendingUp size={12} /> رائج
         </div>
@@ -175,9 +175,13 @@ export function NewsCard({ article, onOpen, onMore, onBookmark, index = 0, unrea
       <h3 dir="rtl" className={`mt-2 line-clamp-3 text-[16.5px] font-bold leading-[1.6] ${unread ? "m-ink" : "m-muted"}`}>
         {stripHtml(article.title)}
       </h3>
-      <Photo article={article} className="mt-3 aspect-[16/10] w-full" rounded="rounded-[22px]" />
+      <Photo article={article} className={`mt-3 aspect-[16/10] w-full ${unread ? "" : "grayscale"}`} rounded="rounded-[22px]" />
       <div className="m-ink mt-3 flex items-center gap-4 px-1 text-[12.5px] font-medium" dir="rtl">
-        <span className="flex items-center gap-1.5"><Clock size={15} /> {readMinutes(article)} د</span>
+        {unread ? (
+          <span className="flex items-center gap-1.5"><Clock size={15} /> {readMinutes(article)} د</span>
+        ) : (
+          <span className="m-muted flex items-center gap-1.5"><CheckCheck size={15} /> تمت القراءة</span>
+        )}
         {article.category && <span className="flex items-center gap-1.5"><Tag size={14} /> {article.category}</span>}
         <span className="flex-1" />
         <motion.button whileTap={{ scale: 0.8 }} onClick={(e) => { e.stopPropagation(); onBookmark && onBookmark(article); }}
@@ -251,12 +255,15 @@ export function CarouselCard({ article, onOpen }) {
 /** Compact row: square photo + text (lists). */
 export function StoryRow({ article, onOpen, unread = true, index = 0, saved, onBookmark }) {
   return (
-    <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: Math.min(index, 10) * 0.03 }}
+    <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: unread ? 1 : 0.55, y: 0 }} transition={{ delay: Math.min(index, 10) * 0.03 }}
       onClick={() => onOpen(article)} className="flex cursor-pointer items-center gap-3 px-5 py-3 active:opacity-80" dir="rtl">
-      <Photo article={article} className="h-[72px] w-[72px] shrink-0" rounded="rounded-[16px]" />
+      <Photo article={article} className={`h-[72px] w-[72px] shrink-0 ${unread ? "" : "grayscale"}`} rounded="rounded-[16px]" />
       <div className="min-w-0 flex-1">
         <h3 className={`line-clamp-2 text-[14.5px] font-bold leading-[1.55] ${unread ? "m-ink" : "m-muted"}`}>{stripHtml(article.title)}</h3>
-        <div className="m-muted mt-1 text-[11.5px]" dir="rtl"><bdi dir="ltr">{article.source}</bdi> <span className="opacity-50">•</span> {arAgo(article.pubDate)}</div>
+        <div className="m-muted mt-1 flex items-center gap-1 text-[11.5px]" dir="rtl">
+          {!unread && <><CheckCheck size={13} /> <span>تمت القراءة</span> <span className="opacity-50">•</span></>}
+          <bdi dir="ltr">{article.source}</bdi> <span className="opacity-50">•</span> {arAgo(article.pubDate)}
+        </div>
       </div>
       {saved && (
         <motion.button whileTap={{ scale: 0.8 }} onClick={(e) => { e.stopPropagation(); onBookmark && onBookmark(article); }} className="m-ink p-1">

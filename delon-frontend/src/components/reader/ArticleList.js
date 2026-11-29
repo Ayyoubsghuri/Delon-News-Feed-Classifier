@@ -100,7 +100,7 @@ export default function ArticleList({
                     </div>
                     {firstImage(a) && (
                       <img src={firstImage(a)} alt="" loading="lazy" onError={(e) => (e.target.style.display = "none")}
-                        className="h-[60px] w-[60px] shrink-0 rounded-[14px] object-cover bg-[var(--m-chip)]" />
+                        className={`h-[60px] w-[60px] shrink-0 rounded-[14px] object-cover bg-[var(--m-chip)] ${unread ? "" : "grayscale opacity-60"}`} />
                     )}
                   </div>
                   <div className="relative mt-2 flex items-center gap-2 text-[11px] text-zinc-500">
@@ -110,6 +110,7 @@ export default function ArticleList({
                       className={`h-[7px] w-[7px] shrink-0 rounded-full border transition-colors duration-300 ${unread ? "border-[#34a368] bg-[#34a368]" : "border-zinc-300 dark:border-zinc-600"}`}
                     />
                     <span className="truncate">{a.source || a.author}</span>
+                    {!unread && <span className="shrink-0 rounded-full bg-[var(--m-chip)] px-1.5 text-[10px]">Read</span>}
                     <span className="ml-auto shrink-0 tabular-nums">{timeAgo(a.pubDate || a.time || a.timestamp)}</span>
                   </div>
                 </motion.button>
